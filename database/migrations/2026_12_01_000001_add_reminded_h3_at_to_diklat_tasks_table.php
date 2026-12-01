@@ -10,15 +10,19 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('diklat_tasks', function (Blueprint $table): void {
-            $table->timestamp('reminded_h3_at')->nullable()->after('event_date');
-        });
+        if (! Schema::hasColumn('diklat_tasks', 'reminded_h3_at')) {
+            Schema::table('diklat_tasks', function (Blueprint $table): void {
+                $table->timestamp('reminded_h3_at')->nullable()->after('event_date');
+            });
+        }
     }
 
     public function down(): void
     {
-        Schema::table('diklat_tasks', function (Blueprint $table): void {
-            $table->dropColumn('reminded_h3_at');
-        });
+        if (Schema::hasColumn('diklat_tasks', 'reminded_h3_at')) {
+            Schema::table('diklat_tasks', function (Blueprint $table): void {
+                $table->dropColumn('reminded_h3_at');
+            });
+        }
     }
 };
