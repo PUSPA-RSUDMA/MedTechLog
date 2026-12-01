@@ -91,7 +91,7 @@
                     </label>
                     <label class="flex items-center gap-2">
                         <input type="checkbox" name="auto_remind_tasks" value="1" @checked($setting->auto_remind_tasks) class="rounded border-slate-300 text-teal-700">
-                        <span>Auto-Reminder Tugas Mendekati Tenggat (H-2 &amp; H-1)</span>
+                        <span>Auto-Reminder Tugas (H-2 &amp; H-1) &amp; Tugas Diklat (H-3)</span>
                     </label>
                     <label class="flex items-center gap-2">
                         <input type="checkbox" name="auto_remind_logbook" value="1" @checked($setting->auto_remind_logbook) class="rounded border-slate-300 text-teal-700">

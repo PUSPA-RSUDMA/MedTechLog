@@ -46,6 +46,7 @@ class WaMessage extends Model
         return match ($this->category) {
             'task_h2' => 'Reminder Tugas (H-2)',
             'task_h1' => 'Reminder Tugas (H-1)',
+            'diklat_h3' => 'Reminder Diklat (H-3)',
             'logbook_h1' => 'Reminder Logbook (H-1)',
             default => 'Pesan Manual',
         };

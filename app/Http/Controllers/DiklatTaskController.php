@@ -8,6 +8,7 @@ use App\Models\DiklatTask;
 use App\Models\DiklatUnit;
 use App\Models\GoogleDriveSetting;
 use App\Models\Profession;
+use App\Services\DiklatReminderService;
 use App\Services\GoogleDriveService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,10 +19,13 @@ class DiklatTaskController extends Controller
 {
     public function __construct(
         private readonly GoogleDriveService $driveService,
+        private readonly DiklatReminderService $diklatReminder,
     ) {}
 
     public function index(Request $request): View
     {
+        $this->diklatReminder->sendDueReminders();
+
         $query = DiklatTask::query()->with(['unit', 'profession']);
 
         if ($request->filled('search')) {
@@ -104,6 +108,8 @@ class DiklatTaskController extends Controller
             'created_by' => $request->user()->id,
         ]);
 
+        $this->diklatReminder->sendDueReminders();
+
         $msg = $uploadedToDrive
             ? 'Data Tugas Diklat berhasil disimpan dan file diunggah langsung ke Google Drive.'
             : 'Data Tugas Diklat berhasil ditambahkan.';
@@ -122,12 +128,16 @@ class DiklatTaskController extends Controller
             'file' => ['nullable', 'file', 'mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,jpg,jpeg,png', 'max:10240'],
         ]);
 
+        $newEventDate = ! empty($data['event_date']) ? $data['event_date'] : $diklatTask->event_date?->format('Y-m-d');
+        $dateChanged = $diklatTask->event_date?->format('Y-m-d') !== $newEventDate;
+
         $payload = [
             'participant_name' => $data['participant_name'],
             'unit_id' => $data['unit_id'],
             'profession_id' => $data['profession_id'],
             'material' => $data['material'],
-            'event_date' => ! empty($data['event_date']) ? $data['event_date'] : $diklatTask->event_date,
+            'event_date' => $newEventDate,
+            'reminded_h3_at' => $dateChanged ? null : $diklatTask->reminded_h3_at,
         ];
 
         if ($request->hasFile('file')) {
@@ -166,6 +176,7 @@ class DiklatTaskController extends Controller
         }
 
         $diklatTask->update($payload);
+        $this->diklatReminder->sendDueReminders();
 
         return redirect()->route('diklat.index')->with('success', 'Data Tugas Diklat berhasil diperbarui.');
     }

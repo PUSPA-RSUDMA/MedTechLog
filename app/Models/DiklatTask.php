@@ -22,6 +22,7 @@ class DiklatTask extends Model
         'profession_id',
         'material',
         'event_date',
+        'reminded_h3_at',
         'file_path',
         'file_name',
         'drive_file_id',
@@ -36,6 +37,7 @@ class DiklatTask extends Model
     {
         return [
             'event_date' => 'date',
+            'reminded_h3_at' => 'datetime',
         ];
     }
 

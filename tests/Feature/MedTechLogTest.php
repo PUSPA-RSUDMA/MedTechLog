@@ -140,20 +140,23 @@ class MedTechLogTest extends TestCase
     {
         Storage::fake('public');
 
-        // 1. Tugas Diklat CRUD with file upload (using DiklatUnit)
+        // 1. Tugas Diklat CRUD with file upload & H-3 reminder (using DiklatUnit)
+        $h3Date = now()->addDays(3)->toDateString();
         $file = UploadedFile::fake()->create('materi-diklat.pdf', 200, 'application/pdf');
         $this->actingAs($this->admin)->post(route('diklat.store'), [
             'participant_name' => 'Ns. Budi Santoso',
             'unit_id' => $this->diklatUnit->id,
             'profession_id' => $this->profession->id,
             'material' => 'Pelatihan RME & Koding ICD-10',
-            'event_date' => now()->toDateString(),
+            'event_date' => $h3Date,
             'file' => $file,
         ])->assertRedirect(route('diklat.index'));
 
         $diklat = DiklatTask::firstOrFail();
         $this->assertEquals('Ns. Budi Santoso', $diklat->participant_name);
         $this->assertNotNull($diklat->file_path);
+        $this->assertNotNull($diklat->reminded_h3_at);
+        $this->assertTrue(WaMessage::where('category', 'diklat_h3')->exists());
 
         // 2. Logbook Event H-1 triggers both in-app notification & WA Manager message
         $tomorrow = now()->addDay()->toDateString();

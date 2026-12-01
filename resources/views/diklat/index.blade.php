@@ -77,9 +77,10 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-medium text-slate-700 mb-1">Tanggal</label>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Tanggal Pelaksanaan Diklat</label>
                     <input type="date" name="event_date" value="{{ old('event_date', now()->format('Y-m-d')) }}"
                            class="w-full rounded-lg border-slate-300 text-sm focus:border-teal-600 focus:ring-teal-600">
+                    <p class="text-[11px] text-slate-400 mt-1">Pengingat otomatis (Notifikasi &amp; WA) dikirim H-3 sebelum tanggal pelaksanaan.</p>
                 </div>
 
                 <div>
@@ -141,7 +142,17 @@
                                         <p class="font-semibold text-slate-900">{{ $item->participant_name }}</p>
                                         <p class="text-xs text-teal-700">{{ $item->profession?->name }}</p>
                                         @if($item->event_date)
-                                            <p class="text-[11px] text-slate-400">{{ $item->event_date->format('d M Y') }}</p>
+                                            @php
+                                                $daysLeft = (int) now()->startOfDay()->diffInDays($item->event_date->copy()->startOfDay(), false);
+                                            @endphp
+                                            <div class="flex items-center gap-1.5 mt-0.5">
+                                                <p class="text-[11px] text-slate-400">Pelaksanaan: {{ $item->event_date->format('d M Y') }}</p>
+                                                @if($daysLeft >= 0 && $daysLeft <= 3)
+                                                    <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">
+                                                        {{ $daysLeft === 0 ? 'Hari Ini' : "H-{$daysLeft}" }}
+                                                    </span>
+                                                @endif
+                                            </div>
                                         @endif
                                     </td>
                                     <td class="px-4 py-3 text-xs text-slate-700">{{ $item->unit?->name }}</td>
@@ -215,7 +226,7 @@
                         <input type="text" name="material" :value="editing?.material" required class="w-full rounded-lg border-slate-300 text-sm">
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-slate-700 mb-1">Tanggal</label>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Tanggal Pelaksanaan Diklat</label>
                         <input type="date" name="event_date" :value="editing?.event_date" class="w-full rounded-lg border-slate-300 text-sm">
                     </div>
                     <div>

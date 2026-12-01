@@ -10,6 +10,7 @@ use App\Models\LogbookEvent;
 use App\Models\Task;
 use App\Models\TaskDueDateHistory;
 use App\Models\WaSetting;
+use App\Services\DiklatReminderService;
 use App\Services\LogbookReminderService;
 use App\Services\TaskDeadlineReminderService;
 use Illuminate\Http\Request;
@@ -19,13 +20,15 @@ class DashboardController extends Controller
 {
     public function __construct(
         private readonly TaskDeadlineReminderService $taskReminder,
+        private readonly DiklatReminderService $diklatReminder,
         private readonly LogbookReminderService $logbookReminder,
     ) {}
 
     public function index(Request $request): View
     {
-        // Trigger automatic H-2 / H-1 reminders when Admin opens Dashboard
+        // Trigger automatic H-3 Diklat, H-2/H-1 Task & H-1 Logbook reminders
         $this->taskReminder->sendDueReminders();
+        $this->diklatReminder->sendDueReminders();
         $this->logbookReminder->sendDueReminders();
 
         $allTasks = Task::query()->with(['pic.unit', 'assignee.unit'])->get();

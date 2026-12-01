@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Models\WaMessage;
 use App\Models\WaSetting;
+use App\Services\DiklatReminderService;
 use App\Services\LogbookReminderService;
 use App\Services\TaskDeadlineReminderService;
 use App\Services\WaManagerService;
@@ -18,6 +19,7 @@ class WaManagerController extends Controller
     public function __construct(
         private readonly WaManagerService $waService,
         private readonly TaskDeadlineReminderService $taskReminder,
+        private readonly DiklatReminderService $diklatReminder,
         private readonly LogbookReminderService $logbookReminder,
     ) {}
 
@@ -83,11 +85,12 @@ class WaManagerController extends Controller
     public function runRemindersNow(): RedirectResponse
     {
         $taskRes = $this->taskReminder->sendDueReminders();
+        $diklatSent = $this->diklatReminder->sendDueReminders();
         $logbookSent = $this->logbookReminder->sendDueReminders();
 
         return redirect()->route('wa-manager.index')->with(
             'success',
-            "Pengecekan reminder selesai: Tugas H-2 ({$taskRes['h2']}), Tugas H-1 ({$taskRes['h1']}), Logbook H-1 ({$logbookSent})."
+            "Pengecekan reminder selesai: Tugas H-2 ({$taskRes['h2']}), Tugas H-1 ({$taskRes['h1']}), Diklat H-3 ({$diklatSent}), Logbook H-1 ({$logbookSent})."
         );
     }
 
