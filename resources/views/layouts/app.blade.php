@@ -199,6 +199,14 @@
                 </div>
             @endif
 
+            @if(session('warning'))
+                <div x-data="{ show: true }" x-show="show"
+                     class="mb-4 flex items-center justify-between px-4 py-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-sm shadow-sm">
+                    <span>{{ session('warning') }}</span>
+                    <button @click="show = false" class="text-amber-700 hover:text-amber-900 font-bold">&times;</button>
+                </div>
+            @endif
+
             @if($errors->any())
                 <div class="mb-4 px-4 py-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm">
                     <p class="font-semibold mb-1">Terdapat kesalahan pada input:</p>
@@ -216,6 +224,7 @@
         </main>
     </div>
 </div>
+@include('partials.session-guard')
 @stack('scripts')
 </body>
 </html>

@@ -11,6 +11,7 @@ use App\Http\Controllers\Master\UnitController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\SessionController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\WaManagerController;
 use App\Http\Controllers\WorkLogController;
@@ -21,6 +22,10 @@ Route::get('/', function () {
         ? redirect()->route('dashboard')
         : redirect()->route('login');
 });
+
+// Session Keep-Alive & In-Page Re-Login (Anti 419 Page Expired)
+Route::get('/session/keep-alive', [SessionController::class, 'keepAlive'])->name('session.keep-alive');
+Route::post('/session/relogin', [SessionController::class, 'relogin'])->name('session.relogin');
 
 Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');

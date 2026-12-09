@@ -228,7 +228,7 @@
 </head>
 <body class="font-sans antialiased bg-[#FAF5F6] text-[#331F24] overflow-x-hidden">
     <div id="sartika-login-stage"
-         class="relative min-h-screen flex items-center justify-center p-4 sm:p-6 lg:p-10 bg-gradient-to-br from-[#FAF5F6] via-[#F2E3E7]/65 to-[#FAF5F6] overflow-hidden {{ $errors->any() ? 'sartika-stage-chips sartika-opened' : '' }}">
+         class="relative min-h-screen flex items-center justify-center p-4 sm:p-6 lg:p-10 bg-gradient-to-br from-[#FAF5F6] via-[#F2E3E7]/65 to-[#FAF5F6] overflow-hidden {{ ($errors->any() || session('warning') || session('status')) ? 'sartika-stage-chips sartika-opened' : '' }}">
 
         {{-- Ambient Floating Background Blobs --}}
         <div aria-hidden="true" class="pointer-events-none absolute -top-24 -left-20 w-80 h-80 rounded-full bg-[#CB4D6D]/15 sartika-orb animate-sartika-blob"></div>
@@ -409,6 +409,70 @@
             } else {
                 runIntroSequence();
             }
+        })();
+
+        // Anti-419 CSRF Auto-Refresh on Guest/Login Pages
+        (function () {
+            const KEEP_ALIVE_URL = "{{ route('session.keep-alive', [], false) }}";
+            let lastSyncAt = Date.now();
+
+            function syncGuestCsrf(token) {
+                if (!token) return;
+                const meta = document.querySelector('meta[name="csrf-token"]');
+                if (meta) meta.setAttribute('content', token);
+                document.querySelectorAll('input[name="_token"]').forEach(function (el) {
+                    el.value = token;
+                });
+            }
+
+            async function refreshGuestCsrf() {
+                const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+                const timer = controller ? setTimeout(function () { controller.abort(); }, 3000) : null;
+                try {
+                    const res = await fetch(KEEP_ALIVE_URL, {
+                        method: 'GET',
+                        credentials: 'same-origin',
+                        cache: 'no-store',
+                        signal: controller ? controller.signal : undefined,
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest',
+                        },
+                    });
+                    if (!res.ok) return null;
+                    const data = await res.json();
+                    lastSyncAt = Date.now();
+                    if (data && data.csrf_token) {
+                        syncGuestCsrf(data.csrf_token);
+                    }
+                    return data;
+                } catch (e) {
+                    return null;
+                } finally {
+                    if (timer) clearTimeout(timer);
+                }
+            }
+
+            window.setInterval(refreshGuestCsrf, 15 * 60 * 1000);
+            document.addEventListener('visibilitychange', function () {
+                if (document.visibilityState === 'visible' && (Date.now() - lastSyncAt > 60 * 1000)) {
+                    refreshGuestCsrf();
+                }
+            });
+
+            document.addEventListener('submit', function (e) {
+                if (e.defaultPrevented) return;
+                const form = e.target;
+                if (!form || form.tagName !== 'FORM') return;
+                if ((form.getAttribute('method') || 'GET').toUpperCase() === 'GET') return;
+                if (form.dataset.guestCsrfReady === '1') return;
+
+                e.preventDefault();
+                form.dataset.guestCsrfReady = '1';
+                refreshGuestCsrf().finally(function () {
+                    HTMLFormElement.prototype.submit.call(form);
+                });
+            }, false);
         })();
     </script>
 </body>

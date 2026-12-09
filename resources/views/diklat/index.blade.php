@@ -42,7 +42,7 @@
         <div class="bg-white rounded-xl border border-slate-200/80 p-5 shadow-sm h-fit">
             <h2 class="text-sm font-bold text-slate-900 mb-4">Tambah Tugas Diklat</h2>
             <form method="POST" action="{{ route('diklat.store') }}" enctype="multipart/form-data" class="space-y-3.5"
-                  x-data="{ submitting: false }" @submit="submitting = true">
+                  x-data="{ submitting: false }" @submit="submitting = true" @sartika-reset-submit="submitting = false">
                 @csrf
                 <div>
                     <label class="block text-xs font-medium text-slate-700 mb-1">Nama <span class="text-rose-500">*</span></label>
