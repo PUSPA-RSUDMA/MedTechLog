@@ -153,4 +153,16 @@ class SessionExpiryProtectionTest extends TestCase
             ->assertSee('/session/keep-alive', false)
             ->assertSee('refreshGuestCsrf', false);
     }
+
+    public function test_logbook_page_includes_modal_draft_persistence(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->get(route('logbook.index'))
+            ->assertOk()
+            ->assertSee('sartika_logbook_add_draft', false)
+            ->assertSee('openAddOrResumeDraft', false)
+            ->assertSee('persistDraft', false);
+    }
 }

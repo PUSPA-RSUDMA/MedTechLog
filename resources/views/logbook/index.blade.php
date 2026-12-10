@@ -7,11 +7,17 @@
         </div>
     </x-slot>
 
-    <div class="grid grid-cols-1 xl:grid-cols-4 gap-6" x-data="{
+    <div class="grid grid-cols-1 xl:grid-cols-4 gap-6"
+         @keydown.escape.window="modalOpen = false"
+         x-data="{
         eventsByDate: @js($eventsByDate),
         modalOpen: false,
         selectedDate: '',
         editingId: null,
+        draftKey: 'sartika_logbook_add_draft',
+        justCreatedKey: 'sartika_logbook_just_created',
+        hasSuccess: {{ session()->has('success') ? 'true' : 'false' }},
+        addDraft: null,
         form: {
             event_date: '',
             title: '',
@@ -19,20 +25,138 @@
             description: '',
             color: '#0F766E'
         },
-        openDate(dateStr) {
-            this.selectedDate = dateStr;
-            this.resetForm(dateStr);
-            this.modalOpen = true;
+        init() {
+            try {
+                const justCreated = sessionStorage.getItem(this.justCreatedKey) === '1';
+                sessionStorage.removeItem(this.justCreatedKey);
+                if (this.hasSuccess && justCreated) {
+                    localStorage.removeItem(this.draftKey);
+                    this.addDraft = null;
+                    return;
+                }
+                const saved = localStorage.getItem(this.draftKey);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (parsed && this.isDraftMeaningful(parsed)) {
+                        this.addDraft = parsed;
+                    } else {
+                        localStorage.removeItem(this.draftKey);
+                    }
+                }
+            } catch (e) {}
         },
-        resetForm(dateStr) {
+        isDraftMeaningful(data) {
+            if (!data) return false;
+            return Boolean(
+                String(data.title || '').trim() ||
+                String(data.location || '').trim() ||
+                String(data.description || '').trim() ||
+                (data.color && data.color !== '#0F766E')
+            );
+        },
+        get hasAddDraft() {
+            return this.isDraftMeaningful(this.addDraft);
+        },
+        persistDraft() {
+            if (this.editingId) return;
+            const snapshot = {
+                event_date: this.form.event_date || this.selectedDate || '',
+                title: this.form.title || '',
+                location: this.form.location || '',
+                description: this.form.description || '',
+                color: this.form.color || '#0F766E'
+            };
+            if (this.isDraftMeaningful(snapshot)) {
+                this.addDraft = snapshot;
+                try { localStorage.setItem(this.draftKey, JSON.stringify(snapshot)); } catch (e) {}
+            } else {
+                this.addDraft = null;
+                try { localStorage.removeItem(this.draftKey); } catch (e) {}
+            }
+        },
+        clearDraft() {
+            this.addDraft = null;
+            try { localStorage.removeItem(this.draftKey); } catch (e) {}
             this.editingId = null;
             this.form = {
-                event_date: dateStr || this.selectedDate,
+                event_date: this.selectedDate,
                 title: '',
                 location: '',
                 description: '',
                 color: '#0F766E'
             };
+        },
+        openDate(dateStr) {
+            // If user accidentally closed modal while editing an event on the same date, keep their in-progress edits
+            if (this.editingId && this.selectedDate === dateStr) {
+                this.modalOpen = true;
+                return;
+            }
+            this.selectedDate = dateStr;
+            this.editingId = null;
+            if (this.hasAddDraft) {
+                this.form = {
+                    event_date: dateStr,
+                    title: this.addDraft.title || '',
+                    location: this.addDraft.location || '',
+                    description: this.addDraft.description || '',
+                    color: this.addDraft.color || '#0F766E'
+                };
+                this.persistDraft();
+            } else {
+                this.form = {
+                    event_date: dateStr,
+                    title: '',
+                    location: '',
+                    description: '',
+                    color: '#0F766E'
+                };
+            }
+            this.modalOpen = true;
+        },
+        openAddOrResumeDraft(todayStr) {
+            const targetDate = (this.hasAddDraft && this.addDraft.event_date) ? this.addDraft.event_date : todayStr;
+            this.selectedDate = targetDate;
+            this.editingId = null;
+            if (this.hasAddDraft) {
+                this.form = {
+                    event_date: targetDate,
+                    title: this.addDraft.title || '',
+                    location: this.addDraft.location || '',
+                    description: this.addDraft.description || '',
+                    color: this.addDraft.color || '#0F766E'
+                };
+            } else {
+                this.form = {
+                    event_date: targetDate,
+                    title: '',
+                    location: '',
+                    description: '',
+                    color: '#0F766E'
+                };
+            }
+            this.modalOpen = true;
+        },
+        resetForm(dateStr) {
+            this.editingId = null;
+            const targetDate = dateStr || this.selectedDate;
+            if (this.hasAddDraft) {
+                this.form = {
+                    event_date: targetDate,
+                    title: this.addDraft.title || '',
+                    location: this.addDraft.location || '',
+                    description: this.addDraft.description || '',
+                    color: this.addDraft.color || '#0F766E'
+                };
+            } else {
+                this.form = {
+                    event_date: targetDate,
+                    title: '',
+                    location: '',
+                    description: '',
+                    color: '#0F766E'
+                };
+            }
         },
         startEdit(ev) {
             this.editingId = ev.id;
@@ -43,6 +167,11 @@
                 description: ev.description || '',
                 color: ev.color || '#0F766E'
             };
+        },
+        markSubmit() {
+            if (!this.editingId) {
+                try { sessionStorage.setItem(this.justCreatedKey, '1'); } catch (e) {}
+            }
         },
         get selectedEvents() {
             return this.eventsByDate[this.selectedDate] || [];
@@ -63,10 +192,16 @@
                 <h2 class="text-base font-bold text-slate-900 capitalize">
                     {{ $currentMonth->translatedFormat('F Y') }}
                 </h2>
-                <button type="button" @click="openDate('{{ now()->format('Y-m-d') }}')"
-                        class="px-3.5 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold">
-                    + Tambah Acara
-                </button>
+                <div class="flex items-center gap-2">
+                    <button type="button" x-show="hasAddDraft" x-cloak @click="openAddOrResumeDraft('{{ now()->format('Y-m-d') }}')"
+                            class="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs font-semibold">
+                        Lanjutkan Draft
+                    </button>
+                    <button type="button" @click="openAddOrResumeDraft('{{ now()->format('Y-m-d') }}')"
+                            class="px-3.5 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold">
+                        + Tambah Acara
+                    </button>
+                </div>
             </div>
 
             {{-- Day Names --}}
@@ -186,11 +321,22 @@
                     {{-- Add / Edit Form --}}
                     <div class="pt-4 border-t border-slate-100">
                         <div class="flex items-center justify-between mb-3">
-                            <p class="text-xs font-bold uppercase tracking-wider text-teal-800" x-text="editingId ? 'Edit Acara Terpilih' : 'Tambah Acara Baru'"></p>
-                            <button type="button" x-show="editingId" @click="resetForm(selectedDate)" class="text-xs text-slate-500 hover:underline">Batal Edit</button>
+                            <div class="flex items-center gap-2">
+                                <p class="text-xs font-bold uppercase tracking-wider text-teal-800" x-text="editingId ? 'Edit Acara Terpilih' : 'Tambah Acara Baru'"></p>
+                                <span x-show="!editingId && hasAddDraft" x-cloak class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-semibold">Draft tersimpan</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button type="button" x-show="!editingId && hasAddDraft" x-cloak @click="clearDraft()" class="text-xs text-rose-600 hover:underline font-medium">Bersihkan Isian</button>
+                                <button type="button" x-show="editingId" @click="resetForm(selectedDate)" class="text-xs text-slate-500 hover:underline">Batal Edit</button>
+                            </div>
                         </div>
 
-                        <form :action="editingId ? ('{{ url('/logbook') }}/' + editingId) : '{{ route('logbook.store') }}'" method="POST" class="space-y-3.5">
+                        <form :action="editingId ? ('{{ url('/logbook') }}/' + editingId) : '{{ route('logbook.store') }}'" method="POST"
+                              data-no-draft="1"
+                              @input="persistDraft()"
+                              @change="persistDraft()"
+                              @submit="markSubmit()"
+                              class="space-y-3.5">
                             @csrf
                             <template x-if="editingId">
                                 <input type="hidden" name="_method" value="PUT">
