@@ -2,13 +2,13 @@
     <x-slot name="title">Analisis & Laporan</x-slot>
     <x-slot name="header">
         <div>
-            <h1 class="text-lg font-bold text-slate-900">Analisis Ketercapaian &amp; Laporan</h1>
-            <p class="text-xs text-slate-500">Rekap ketercapaian per Unit &amp; PIC serta ekspor dokumen PDF / Excel</p>
+            <h1 class="text-base sm:text-lg font-bold text-slate-900">Analisis &amp; Laporan</h1>
+            <p class="hidden sm:block text-xs text-slate-500">Rekap ketercapaian per Unit &amp; PIC serta ekspor dokumen PDF / Excel</p>
         </div>
     </x-slot>
 
     {{-- Simple Filter Bar --}}
-    <div class="bg-white rounded-xl border border-slate-200/80 p-4 mb-5 shadow-sm">
+    <div class="bg-white rounded-xl border border-slate-200/80 p-3.5 sm:p-4 mb-4 sm:mb-5 shadow-sm">
         <form method="GET" action="{{ route('reports.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
             <div>
                 <label class="block text-xs font-medium text-slate-600 mb-1">Kelompok</label>
@@ -135,20 +135,21 @@
     </div>
 
     {{-- Export Header + Detail Table --}}
-    <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 mb-3">
         <h2 class="text-sm font-bold text-slate-900">Rincian Laporan Tugas ({{ $tasks->count() }})</h2>
-        <div class="flex gap-2">
-            <a href="{{ route('reports.export-pdf', request()->query()) }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-sm">
+        <div class="flex flex-wrap gap-2">
+            <a href="{{ route('reports.export-pdf', request()->query()) }}" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-sm">
                 Ekspor PDF
             </a>
-            <a href="{{ route('reports.export-excel', request()->query()) }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow-sm">
+            <a href="{{ route('reports.export-excel', request()->query()) }}" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow-sm">
                 Ekspor Excel (.xlsx)
             </a>
         </div>
     </div>
 
     <div class="bg-white rounded-xl border border-slate-200/80 shadow-sm overflow-hidden">
-        <div class="overflow-x-auto">
+        {{-- Desktop Table --}}
+        <div class="hidden md:block overflow-x-auto">
             <table class="min-w-full divide-y divide-slate-100 text-xs">
                 <thead class="bg-slate-50 text-slate-500 uppercase">
                     <tr>
@@ -185,6 +186,31 @@
                     @endforelse
                 </tbody>
             </table>
+        </div>
+
+        {{-- Mobile Cards --}}
+        <div class="md:hidden divide-y divide-slate-100">
+            @forelse($tasks as $task)
+                <div class="p-4 space-y-2 text-xs">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <span class="font-mono text-[11px] text-slate-400">{{ $task->code }}</span>
+                            <p class="text-sm font-semibold text-slate-900 break-words">{{ $task->title }}</p>
+                            <p class="text-slate-500 mt-0.5">{{ $task->display_pic_name }} &bull; {{ $task->display_unit_name }}</p>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <span class="font-bold text-teal-700 text-sm">{{ $task->progress_percent }}%</span>
+                            <p class="text-[11px] text-slate-400">{{ $task->due_date?->format('d M Y') }}</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 pt-1">
+                        <span class="px-2 py-0.5 rounded-full border {{ $task->status->color() }}">{{ $task->status->label() }}</span>
+                        <span class="px-2 py-0.5 rounded-full border {{ $task->schedule_health['color'] }}">{{ $task->schedule_health['label'] }}</span>
+                    </div>
+                </div>
+            @empty
+                <div class="p-8 text-center text-sm text-slate-400">Tidak ada data laporan sesuai filter.</div>
+            @endforelse
         </div>
     </div>
 </x-app-layout>

@@ -6,13 +6,13 @@
     <x-slot name="title">{{ $pageTitle }}</x-slot>
     <x-slot name="header">
         <div>
-            <h1 class="text-lg font-bold text-slate-900">{{ $pageTitle }}</h1>
-            <p class="text-xs text-slate-500">Target ketercapaian paten 100% — otomatis selesai saat pencapaian mencapai 100%</p>
+            <h1 class="text-base sm:text-lg font-bold text-slate-900">{{ $pageTitle }}</h1>
+            <p class="hidden sm:block text-xs text-slate-500">Target ketercapaian paten 100% — otomatis selesai saat pencapaian mencapai 100%</p>
         </div>
     </x-slot>
 
     {{-- Filters --}}
-    <div class="bg-white rounded-xl border border-slate-200/80 p-4 mb-5 shadow-sm">
+    <div class="bg-white rounded-xl border border-slate-200/80 p-3.5 sm:p-4 mb-4 sm:mb-5 shadow-sm">
         <form method="GET" action="{{ $indexRoute }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
             <div class="lg:col-span-2">
                 <label class="block text-xs font-medium text-slate-600 mb-1">Cari Kode / Judul</label>
@@ -54,15 +54,16 @@
         </form>
     </div>
 
-    <div class="flex items-center justify-between mb-4">
-        <p class="text-sm text-slate-500">Menampilkan <span class="font-semibold text-slate-800">{{ $tasks->total() }}</span> {{ strtolower($pageTitle) }}</p>
-        <a href="{{ route('tasks.create', ['department' => $department ?? 'it']) }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-sm font-medium shadow-sm">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <p class="text-xs sm:text-sm text-slate-500">Menampilkan <span class="font-semibold text-slate-800">{{ $tasks->total() }}</span> {{ strtolower($pageTitle) }}</p>
+        <a href="{{ route('tasks.create', ['department' => $department ?? 'it']) }}" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-medium shadow-sm">
             + Tambah {{ $pageTitle }}
         </a>
     </div>
 
     <div class="bg-white rounded-xl border border-slate-200/80 shadow-sm overflow-hidden">
-        <div class="overflow-x-auto">
+        {{-- Desktop Table --}}
+        <div class="hidden md:block overflow-x-auto">
             <table class="min-w-full divide-y divide-slate-100 text-sm">
                 <thead class="bg-slate-50 text-xs text-slate-500 uppercase">
                     <tr>
@@ -124,6 +125,56 @@
                     @endforelse
                 </tbody>
             </table>
+        </div>
+
+        {{-- Mobile Cards --}}
+        <div class="md:hidden divide-y divide-slate-100">
+            @forelse($tasks as $task)
+                <div class="p-4 space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <p class="text-[11px] font-mono text-slate-400">{{ $task->code }}</p>
+                            <a href="{{ route('tasks.show', $task) }}" class="text-sm font-bold text-slate-900 hover:text-teal-700 break-words">{{ $task->title }}</a>
+                            <p class="text-xs text-slate-500 mt-0.5">{{ $task->display_pic_name }} &bull; {{ $task->display_unit_name }}</p>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <p class="text-xs font-semibold text-slate-800">{{ $task->due_date?->format('d M Y') }}</p>
+                            @if($task->due_date_histories_count > 0)
+                                <span class="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-semibold">
+                                    Diubah {{ $task->due_date_histories_count }}x
+                                </span>
+                            @endif
+                        </div>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between text-xs">
+                            <div class="flex flex-wrap gap-1">
+                                <span class="inline-flex px-2 py-0.5 text-[10px] font-medium rounded-full border {{ $task->status->color() }}">{{ $task->status->label() }}</span>
+                                <span class="inline-flex px-2 py-0.5 text-[10px] font-medium rounded-full border {{ $task->schedule_health['color'] }}">{{ $task->schedule_health['label'] }}</span>
+                            </div>
+                            <span class="font-bold text-teal-700">{{ $task->progress_percent }}%</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="h-full {{ $task->progress_percent >= 100 ? 'bg-emerald-600' : 'bg-teal-600' }} rounded-full" style="width: {{ $task->progress_percent }}%"></div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                        <a href="{{ route('tasks.show', $task) }}" class="px-3 py-1.5 rounded-lg bg-teal-50 text-teal-700 text-xs font-semibold">Update / Detail</a>
+                        <div class="flex items-center gap-2">
+                            <a href="{{ route('tasks.edit', $task) }}" class="px-2.5 py-1.5 rounded-lg bg-sky-50 text-sky-700 text-xs font-semibold">Ubah</a>
+                            <form method="POST" action="{{ route('tasks.destroy', $task) }}" onsubmit="return confirm('Yakin ingin menghapus tugas ini?')" class="inline">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 text-xs font-semibold">Hapus</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            @empty
+                <div class="p-8 text-center text-sm text-slate-400">Belum ada data {{ strtolower($pageTitle) }}.</div>
+            @endforelse
         </div>
         @if($tasks->hasPages())
             <div class="px-5 py-3 border-t border-slate-100">{{ $tasks->links() }}</div>

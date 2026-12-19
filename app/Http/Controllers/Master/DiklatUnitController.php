@@ -16,7 +16,7 @@ class DiklatUnitController extends Controller
     public function index(Request $request): View
     {
         $diklatUnits = DiklatUnit::query()
-            ->withCount('diklatTasks')
+            ->withCount(['diklatTasks', 'correspondences'])
             ->when($request->filled('search'), fn ($q) => $q->where('name', 'like', '%' . $request->string('search') . '%')->orWhere('code', 'like', '%' . $request->string('search') . '%'))
             ->orderBy('name')
             ->paginate(15)
@@ -65,8 +65,8 @@ class DiklatUnitController extends Controller
 
     public function destroy(DiklatUnit $diklatUnit): RedirectResponse
     {
-        if ($diklatUnit->diklatTasks()->exists()) {
-            return back()->with('error', 'Unit Diklat tidak dapat dihapus karena masih digunakan pada Tugas Diklat.');
+        if ($diklatUnit->diklatTasks()->exists() || $diklatUnit->correspondences()->exists()) {
+            return back()->with('error', 'Unit tidak dapat dihapus karena masih digunakan pada Tugas Diklat atau Surat Menyurat.');
         }
 
         $diklatUnit->delete();

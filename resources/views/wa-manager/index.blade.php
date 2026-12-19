@@ -2,12 +2,12 @@
     <x-slot name="title">WA Manager</x-slot>
     <x-slot name="header">
         <div>
-            <h1 class="text-lg font-bold text-slate-900">WA Manager (WhatsApp Web &amp; Auto-Reminder)</h1>
-            <p class="text-xs text-slate-500">Hubungkan WhatsApp Web Gateway untuk pengiriman otomatis pengingat Tugas (H-2 &amp; H-1) dan Logbook Acara (H-1)</p>
+            <h1 class="text-base sm:text-lg font-bold text-slate-900">WA Manager</h1>
+            <p class="hidden sm:block text-xs text-slate-500">Hubungkan WhatsApp Web Gateway untuk pengiriman otomatis pengingat Tugas (H-2 &amp; H-1), Diklat (H-3), dan Logbook (H-1)</p>
         </div>
     </x-slot>
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 mb-5 sm:mb-6">
         {{-- Status & QR Pairing Panel --}}
         <div class="bg-white rounded-xl border border-slate-200/80 p-5 shadow-sm space-y-4">
             <div class="flex items-center justify-between">
@@ -128,10 +128,11 @@
 
     {{-- Message History / Queue Table --}}
     <div class="bg-white rounded-xl border border-slate-200/80 shadow-sm overflow-hidden">
-        <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div class="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-slate-100 flex items-center justify-between">
             <h2 class="text-sm font-bold text-slate-900">Riwayat &amp; Antrean Pesan WhatsApp Otomatis</h2>
         </div>
-        <div class="overflow-x-auto">
+        {{-- Desktop Table --}}
+        <div class="hidden md:block overflow-x-auto">
             <table class="min-w-full divide-y divide-slate-100 text-xs">
                 <thead class="bg-slate-50 text-slate-500 uppercase">
                     <tr>
@@ -185,6 +186,51 @@
                     @endforelse
                 </tbody>
             </table>
+        </div>
+
+        {{-- Mobile Cards --}}
+        <div class="md:hidden divide-y divide-slate-100">
+            @forelse($messages as $m)
+                <div class="p-4 space-y-2.5 text-xs">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <p class="font-bold text-slate-900">{{ $m->category_label }}</p>
+                            <p class="text-[11px] text-slate-400">{{ $m->created_at?->format('d M Y H:i') }}</p>
+                        </div>
+                        @if($m->status === 'sent')
+                            <span class="shrink-0 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">Terkirim</span>
+                        @elseif($m->status === 'failed')
+                            <span class="shrink-0 px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-semibold">Gagal</span>
+                        @else
+                            <span class="shrink-0 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">Antrean</span>
+                        @endif
+                    </div>
+
+                    <div class="flex items-center justify-between text-slate-600 bg-slate-50 rounded-lg px-2.5 py-1.5">
+                        <span class="font-semibold text-slate-800">{{ $m->recipient_name ?? '-' }}</span>
+                        <span class="font-mono">{{ $m->recipient_phone }}</span>
+                    </div>
+
+                    <p class="whitespace-pre-line break-words text-slate-700 leading-relaxed">{{ $m->message }}</p>
+                    @if($m->error_message)
+                        <p class="text-[11px] text-rose-600">{{ $m->error_message }}</p>
+                    @endif
+
+                    <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+                        <a href="{{ $m->wa_web_url }}" target="_blank" class="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 font-semibold">
+                            Buka WA Web
+                        </a>
+                        @if($m->status !== 'sent')
+                            <form method="POST" action="{{ route('wa-manager.retry', $m) }}" class="inline">
+                                @csrf
+                                <button type="submit" class="px-3 py-1.5 rounded-lg bg-sky-50 text-sky-700 font-semibold">Kirim Ulang</button>
+                            </form>
+                        @endif
+                    </div>
+                </div>
+            @empty
+                <div class="p-8 text-center text-sm text-slate-400">Belum ada riwayat pesan WhatsApp.</div>
+            @endforelse
         </div>
         @if($messages->hasPages())
             <div class="px-4 py-3 border-t border-slate-100">{{ $messages->links() }}</div>

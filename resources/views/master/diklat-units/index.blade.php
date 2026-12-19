@@ -2,13 +2,13 @@
     <x-slot name="title">Master Unit Diklat</x-slot>
     <x-slot name="header">
         <div>
-            <h1 class="text-lg font-bold text-slate-900">Master Data: Unit Tugas Diklat</h1>
-            <p class="text-xs text-slate-500">Daftar unit / instalasi khusus untuk pilihan pada Tugas Diklat (terpisah dari Master Unit PIC)</p>
+            <h1 class="text-base sm:text-lg font-bold text-slate-900">Master Data: Unit Diklat &amp; Surat</h1>
+            <p class="hidden sm:block text-xs text-slate-500">Daftar unit / instalasi RS untuk pilihan pada Tugas Diklat dan Surat Menyurat</p>
         </div>
     </x-slot>
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6" x-data="{ editing: null }">
-        <div class="bg-white rounded-xl border border-slate-200/80 p-5 shadow-sm h-fit">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6" @keydown.escape.window="editing = null" x-data="{ editing: null }">
+        <div class="bg-white rounded-xl border border-slate-200/80 p-4 sm:p-5 shadow-sm h-fit">
             <h2 class="text-sm font-bold text-slate-900 mb-4">Tambah Unit Diklat Baru</h2>
             <form method="POST" action="{{ route('master.diklat-units.store') }}" class="space-y-3.5">
                 @csrf
@@ -33,12 +33,12 @@
         </div>
 
         <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200/80 shadow-sm overflow-hidden">
-            <div class="overflow-x-auto">
+            <div class="hidden md:block overflow-x-auto">
                 <table class="min-w-full divide-y divide-slate-100 text-sm">
                     <thead class="bg-slate-50 text-xs text-slate-500 uppercase">
                         <tr>
                             <th class="px-4 py-3 text-left">Kode &amp; Nama Unit</th>
-                            <th class="px-4 py-3 text-center">Dipakai di Diklat</th>
+                            <th class="px-4 py-3 text-center">Diklat / Surat</th>
                             <th class="px-4 py-3 text-left">Status</th>
                             <th class="px-4 py-3 text-right">Aksi</th>
                         </tr>
@@ -51,7 +51,7 @@
                                     <p class="font-semibold text-slate-900">{{ $unit->name }}</p>
                                     <p class="text-xs text-slate-500">{{ $unit->description }}</p>
                                 </td>
-                                <td class="px-4 py-3 text-center text-xs font-semibold">{{ $unit->diklat_tasks_count }}</td>
+                                <td class="px-4 py-3 text-center text-xs font-semibold">{{ $unit->diklat_tasks_count }} / {{ $unit->correspondences_count }}</td>
                                 <td class="px-4 py-3">
                                     <span class="px-2 py-0.5 text-xs rounded-full border {{ $unit->is_active ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : 'bg-slate-100 text-slate-600 border-slate-200' }}">
                                         {{ $unit->is_active ? 'Aktif' : 'Nonaktif' }}
@@ -71,13 +71,43 @@
                     </tbody>
                 </table>
             </div>
+            <div class="md:hidden divide-y divide-slate-100">
+                @forelse($diklatUnits as $unit)
+                    <div class="p-4 space-y-2 text-xs">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <span class="font-mono text-[11px] font-bold text-teal-700">{{ $unit->code }}</span>
+                                <p class="text-sm font-semibold text-slate-900">{{ $unit->name }}</p>
+                                @if($unit->description)
+                                    <p class="text-slate-500 mt-0.5">{{ $unit->description }}</p>
+                                @endif
+                            </div>
+                            <span class="shrink-0 px-2 py-0.5 text-[11px] rounded-full border {{ $unit->is_active ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : 'bg-slate-100 text-slate-600 border-slate-200' }}">
+                                {{ $unit->is_active ? 'Aktif' : 'Nonaktif' }}
+                            </span>
+                        </div>
+                        <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+                            <span class="text-slate-500">Diklat: <strong class="text-slate-800">{{ $unit->diklat_tasks_count }}</strong> &bull; Surat: <strong class="text-slate-800">{{ $unit->correspondences_count }}</strong></span>
+                            <div class="flex items-center gap-2">
+                                <button type="button" @click="editing = {{ $unit->toJson() }}" class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 font-semibold">Ubah</button>
+                                <form method="POST" action="{{ route('master.diklat-units.destroy', $unit) }}" onsubmit="return confirm('Hapus Unit Diklat ini?')" class="inline">
+                                    @csrf @method('DELETE')
+                                    <button type="submit" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-semibold">Hapus</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                @empty
+                    <div class="p-8 text-center text-sm text-slate-400">Belum ada data Unit Diklat.</div>
+                @endforelse
+            </div>
             @if($diklatUnits->hasPages())
                 <div class="px-4 py-3 border-t border-slate-100">{{ $diklatUnits->links() }}</div>
             @endif
         </div>
 
-        <div x-show="editing" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-            <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl" @click.outside="editing = null">
+        <div x-show="editing" x-cloak class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/50 p-0 sm:p-4">
+            <div class="bg-white rounded-t-2xl sm:rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-xl max-h-[92dvh] overflow-y-auto" @click.outside="editing = null">
                 <h3 class="text-base font-bold text-slate-900 mb-4">Ubah Unit Diklat</h3>
                 <form :action="'{{ url('master/diklat-units') }}/' + (editing ? editing.id : '')" method="POST" class="space-y-3.5">
                     @csrf @method('PUT')

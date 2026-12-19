@@ -508,4 +508,47 @@ CREATE TABLE `work_periods` (
   KEY `work_periods_is_active_start_date_end_date_index` (`is_active`,`start_date`,`end_date`)
 ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- --------------------------------------------------------
+-- Table structure for table `dispositions` (Master Disposisi)
+-- --------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `dispositions` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `code` varchar(30) NOT NULL,
+  `name` varchar(150) NOT NULL,
+  `description` text,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `dispositions_code_unique` (`code`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+-- Table structure for table `correspondences` (Surat Menyurat)
+-- --------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `correspondences` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `letter_type` varchar(20) NOT NULL,
+  `letter_date` date NOT NULL,
+  `disposition_id` bigint unsigned NOT NULL,
+  `diklat_unit_id` bigint unsigned NOT NULL,
+  `description` text,
+  `file_path` varchar(500) DEFAULT NULL,
+  `file_name` varchar(255) DEFAULT NULL,
+  `drive_file_id` varchar(255) DEFAULT NULL,
+  `drive_url` varchar(500) DEFAULT NULL,
+  `created_by` bigint unsigned DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `correspondences_letter_type_index` (`letter_type`),
+  KEY `correspondences_letter_date_index` (`letter_date`),
+  KEY `correspondences_disposition_id_foreign` (`disposition_id`),
+  KEY `correspondences_diklat_unit_id_foreign` (`diklat_unit_id`),
+  KEY `correspondences_created_by_foreign` (`created_by`),
+  CONSTRAINT `correspondences_disposition_id_foreign` FOREIGN KEY (`disposition_id`) REFERENCES `dispositions` (`id`) ON DELETE RESTRICT,
+  CONSTRAINT `correspondences_diklat_unit_id_foreign` FOREIGN KEY (`diklat_unit_id`) REFERENCES `diklat_units` (`id`) ON DELETE RESTRICT,
+  CONSTRAINT `correspondences_created_by_foreign` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 SET FOREIGN_KEY_CHECKS = 1;

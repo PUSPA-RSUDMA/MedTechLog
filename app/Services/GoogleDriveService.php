@@ -59,7 +59,7 @@ class GoogleDriveService
      * @param  list<string>  $subFolders
      * @return array{file_id: string, web_view_link: string, file_name: string}
      */
-    public function upload(UploadedFile $file, array $subFolders = []): array
+    public function upload(UploadedFile $file, array $subFolders = [], ?string $rootFolderOverride = null): array
     {
         $setting = GoogleDriveSetting::current();
         $accessToken = $this->getAccessToken();
@@ -67,9 +67,13 @@ class GoogleDriveService
         $originalName = $file->getClientOriginalName();
         $mimeType = $file->getMimeType() ?: 'application/octet-stream';
 
+        $targetRoot = $rootFolderOverride !== null
+            ? trim($rootFolderOverride)
+            : trim((string) ($setting->folder_id ?? ''));
+
         $rootFolderId = null;
-        if (! empty($setting->folder_id)) {
-            $rootFolderId = $this->resolveFolderId($accessToken, $setting->folder_id);
+        if ($targetRoot !== '') {
+            $rootFolderId = $this->resolveFolderId($accessToken, $targetRoot);
         }
 
         $parentId = $rootFolderId;

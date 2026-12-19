@@ -45,20 +45,24 @@
     .sartika-relogin-card {
         width: 100%;
         max-width: 420px;
+        max-height: 92dvh;
+        overflow-y: auto;
         background: #FFFFFF;
         border-radius: 22px;
         border: 1px solid #E5CDD3;
         box-shadow: 0 24px 50px -12px rgba(51, 31, 36, 0.35);
-        padding: 24px;
+        padding: 20px;
         color: #331F24;
     }
     #sartika-session-toast {
         display: none;
         position: fixed;
-        bottom: 20px;
-        right: 20px;
+        bottom: 16px;
+        right: 16px;
+        left: 16px;
         z-index: 10000;
-        max-width: 360px;
+        max-width: 380px;
+        margin-left: auto;
         padding: 12px 16px;
         border-radius: 14px;
         background: #331F24;

@@ -73,12 +73,17 @@ class LogbookController extends Controller
             ->orderBy('id')
             ->get();
 
+        $monthEvents = $events
+            ->filter(fn (LogbookEvent $e) => $e->event_date->month === $currentMonth->month && $e->event_date->year === $currentMonth->year)
+            ->values();
+
         return view('logbook.index', [
             'currentMonth' => $currentMonth,
             'prevMonth' => $currentMonth->copy()->subMonth()->format('Y-m'),
             'nextMonth' => $currentMonth->copy()->addMonth()->format('Y-m'),
             'days' => $days,
             'eventsByDate' => $eventsByDate,
+            'monthEvents' => $monthEvents,
             'upcomingEvents' => $upcomingEvents,
         ]);
     }

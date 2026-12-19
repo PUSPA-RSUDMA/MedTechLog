@@ -7,6 +7,7 @@ namespace Database\Seeders;
 use App\Enums\PeriodType;
 use App\Enums\UserRole;
 use App\Models\DiklatUnit;
+use App\Models\Disposition;
 use App\Models\Pic;
 use App\Models\Profession;
 use App\Models\Unit;
@@ -79,6 +80,18 @@ class DatabaseSeeder extends Seeder
         ];
         foreach ($professions as $p) {
             Profession::create([...$p, 'is_active' => true]);
+        }
+
+        // 5b. Master Disposisi (untuk Surat Menyurat)
+        $dispositions = [
+            ['code' => 'TL', 'name' => 'Untuk Ditindaklanjuti', 'description' => 'Segera dilaksanakan tindak lanjut sesuai isi surat.'],
+            ['code' => 'INFO', 'name' => 'Untuk Diketahui / Informasi', 'description' => 'Sebagai pemberitahuan atau bahan informasi.'],
+            ['code' => 'KOORD', 'name' => 'Koordinasikan dengan Unit Terkait', 'description' => 'Perlu koordinasi lintas unit/instalasi terkait.'],
+            ['code' => 'BALAS', 'name' => 'Segera Dibalas / Konfirmasi', 'description' => 'Perlu dibuatkan surat balasan atau konfirmasi.'],
+            ['code' => 'ARSIP', 'name' => 'Untuk Diarsipkan', 'description' => 'Disimpan sebagai arsip administrasi.'],
+        ];
+        foreach ($dispositions as $d) {
+            Disposition::create([...$d, 'is_active' => true]);
         }
 
         // 5. Internal Default Category & Active Period

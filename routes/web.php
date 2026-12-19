@@ -2,9 +2,11 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\CorrespondenceController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DiklatTaskController;
 use App\Http\Controllers\LogbookController;
+use App\Http\Controllers\Master\DispositionController;
 use App\Http\Controllers\Master\PicController;
 use App\Http\Controllers\Master\ProfessionController;
 use App\Http\Controllers\Master\UnitController;
@@ -44,6 +46,12 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::post('/diklat/drive-settings', [DiklatTaskController::class, 'saveDriveSettings'])->name('diklat.drive-settings');
     Route::post('/diklat/drive-test', [DiklatTaskController::class, 'testDriveConnection'])->name('diklat.drive-test');
 
+    // Surat Menyurat (Surat Masuk & Surat Keluar)
+    Route::get('/correspondences', [CorrespondenceController::class, 'index'])->name('correspondences.index');
+    Route::post('/correspondences', [CorrespondenceController::class, 'store'])->name('correspondences.store');
+    Route::put('/correspondences/{correspondence}', [CorrespondenceController::class, 'update'])->name('correspondences.update');
+    Route::delete('/correspondences/{correspondence}', [CorrespondenceController::class, 'destroy'])->name('correspondences.destroy');
+
     // Update Ketercapaian (Work Logs)
     Route::resource('work-logs', WorkLogController::class)->only(['index', 'create', 'store', 'destroy']);
 
@@ -70,12 +78,13 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::post('/notifications/{id}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
     Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
 
-    // Master Data (Unit PIC, PIC, Unit Diklat, Profesi)
+    // Master Data (Unit PIC, PIC, Unit Diklat, Profesi, Disposisi)
     Route::prefix('master')->name('master.')->group(function (): void {
         Route::resource('units', UnitController::class)->only(['index', 'store', 'update', 'destroy']);
         Route::resource('pics', PicController::class)->only(['index', 'store', 'update', 'destroy']);
         Route::resource('diklat-units', \App\Http\Controllers\Master\DiklatUnitController::class)->only(['index', 'store', 'update', 'destroy']);
         Route::resource('professions', ProfessionController::class)->only(['index', 'store', 'update', 'destroy']);
+        Route::resource('dispositions', DispositionController::class)->only(['index', 'store', 'update', 'destroy']);
     });
 
     // Profile

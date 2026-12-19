@@ -9,7 +9,7 @@
     <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700&display=swap" rel="stylesheet" />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="font-sans bg-slate-50 text-slate-800" x-data="{ sidebarOpen: false, sidebarCollapsed: false }">
+<body class="font-sans bg-slate-50 text-slate-800 overflow-x-hidden" x-data="{ sidebarOpen: false, sidebarCollapsed: false }" @keydown.escape.window="sidebarOpen = false">
 @php
     $authUser = auth()->user();
     $unreadNotificationsCount = $authUser ? $authUser->unreadNotifications()->count() : 0;
@@ -26,7 +26,7 @@
         ]"
         class="fixed inset-y-0 left-0 z-40 w-64 bg-slate-900 text-slate-100 flex flex-col transition-all duration-200 ease-in-out lg:static lg:inset-auto">
 
-        <div class="h-16 flex items-center justify-between px-4 border-b border-slate-700/60">
+        <div class="h-16 flex items-center justify-between px-4 border-b border-slate-700/60 shrink-0">
             <a href="{{ route('dashboard') }}" class="flex items-center gap-3 overflow-hidden">
                 <div class="w-9 h-9 rounded-lg bg-[#CB4D6D] flex items-center justify-center shrink-0 shadow-md">
                     <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -38,7 +38,12 @@
                     <p class="text-[11px] text-[#E5CDD3] leading-none mt-0.5">Panel Admin Internal</p>
                 </div>
             </a>
-            <button @click="sidebarCollapsed = !sidebarCollapsed" class="hidden lg:inline-flex p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800" title="Perkecil / Perluas Sidebar">
+            <button type="button" @click="sidebarOpen = false" class="lg:hidden p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800" title="Tutup Menu">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+            <button type="button" @click="sidebarCollapsed = !sidebarCollapsed" class="hidden lg:inline-flex p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800" title="Perkecil / Perluas Sidebar">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h10M4 18h16"/>
                 </svg>
@@ -74,7 +79,12 @@
                 <span x-show="!sidebarCollapsed" class="truncate">Tugas Diklat</span>
             </a>
 
-            <div x-show="!sidebarCollapsed" class="pt-3 pb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Agenda &amp; Otomasi</div>
+            <div x-show="!sidebarCollapsed" class="pt-3 pb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Arsip &amp; Agenda</div>
+
+            <a href="{{ route('correspondences.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ $navClass(request()->routeIs('correspondences.*')) }}">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                <span x-show="!sidebarCollapsed" class="truncate">Surat Menyurat</span>
+            </a>
 
             <a href="{{ route('logbook.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ $navClass(request()->routeIs('logbook.*')) }}">
                 <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
@@ -112,6 +122,11 @@
                 <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
                 <span x-show="!sidebarCollapsed" class="truncate">Master Profesi</span>
             </a>
+
+            <a href="{{ route('master.dispositions.index') }}" class="flex items-center gap-3 px-3 py-2 rounded-lg transition {{ $navClass(request()->routeIs('master.dispositions.*')) }}">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                <span x-show="!sidebarCollapsed" class="truncate">Master Disposisi</span>
+            </a>
         </nav>
 
         <div class="p-3 border-t border-slate-800 text-xs text-slate-400">
@@ -125,22 +140,22 @@
     </aside>
 
     {{-- Main Wrapper --}}
-    <div class="flex-1 flex flex-col min-w-0">
-        <header class="h-16 bg-[#F2E3E7]/80 backdrop-blur border-b border-slate-200 flex items-center justify-between px-4 lg:px-6 sticky top-0 z-20">
-            <div class="flex items-center gap-3 min-w-0">
-                <button @click="sidebarOpen = true" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100">
+    <div class="flex-1 flex flex-col min-w-0 max-w-full overflow-x-clip">
+        <header class="min-h-[4rem] py-2 bg-[#F2E3E7]/85 backdrop-blur border-b border-slate-200 flex items-center justify-between gap-2 px-3 sm:px-4 lg:px-6 sticky top-0 z-20">
+            <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+                <button type="button" @click="sidebarOpen = true" aria-label="Buka Menu" class="lg:hidden p-2 -ml-1 rounded-lg text-slate-700 hover:bg-white/60 shrink-0">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
                 </button>
-                <div class="truncate">
+                <div class="min-w-0 truncate">
                     @isset($header)
                         {{ $header }}
                     @else
-                        <h1 class="text-lg font-semibold text-slate-800 truncate">{{ $title ?? 'SARTIKA' }}</h1>
+                        <h1 class="text-base sm:text-lg font-semibold text-slate-800 truncate">{{ $title ?? 'SARTIKA' }}</h1>
                     @endisset
                 </div>
             </div>
 
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
                 {{-- Notification Bell --}}
                 <a href="{{ route('notifications.index') }}" class="relative p-2 rounded-lg text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition" title="Notifikasi & Reminder">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
@@ -182,7 +197,7 @@
         </header>
 
         {{-- Flash Messages --}}
-        <div class="px-4 lg:px-6 pt-4">
+        <div class="px-3 sm:px-4 lg:px-6 pt-3 sm:pt-4">
             @if(session('success'))
                 <div x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 5000)"
                      class="mb-4 flex items-center justify-between px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm shadow-sm">
@@ -219,7 +234,7 @@
             @endif
         </div>
 
-        <main class="flex-1 px-4 lg:px-6 pb-8">
+        <main class="flex-1 px-3 sm:px-4 lg:px-6 pb-8 min-w-0">
             {{ $slot }}
         </main>
     </div>

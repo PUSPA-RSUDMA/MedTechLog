@@ -2,13 +2,13 @@
     <x-slot name="title">Dashboard</x-slot>
     <x-slot name="header">
         <div>
-            <h1 class="text-lg font-bold text-slate-900">Dashboard Lengkap SARTIKA</h1>
-            <p class="text-xs text-slate-500">Pantauan menyeluruh Tugas IT, Tugas RM, Tugas Diklat, Logbook Acara, Riwayat Target Tanggal &amp; WA Manager</p>
+            <h1 class="text-base sm:text-lg font-bold text-slate-900">Dashboard Lengkap SARTIKA</h1>
+            <p class="hidden sm:block text-xs text-slate-500">Pantauan menyeluruh Tugas IT, Tugas RM, Tugas Diklat, Surat Menyurat, Logbook Acara &amp; WA Manager</p>
         </div>
     </x-slot>
 
     {{-- 6 KPI Cards --}}
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 mb-6">
+    <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 sm:gap-4 mb-5 sm:mb-6">
         <a href="{{ route('tasks.it') }}" class="bg-white rounded-xl border border-slate-200/80 p-4 shadow-sm hover:border-teal-400 transition">
             <p class="text-[11px] font-semibold text-slate-500 uppercase">Tugas IT</p>
             <p class="text-2xl font-bold text-teal-700 mt-1">{{ $kpi['it_total'] }}</p>
@@ -49,26 +49,26 @@
     </div>
 
     {{-- Charts Row --}}
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-        <div class="bg-white rounded-xl border border-slate-200/80 p-5 shadow-sm">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 mb-5 sm:mb-6">
+        <div class="bg-white rounded-xl border border-slate-200/80 p-4 sm:p-5 shadow-sm">
             <h2 class="text-sm font-bold text-slate-900 mb-1">Perbandingan Tugas IT vs Tugas RM</h2>
             <p class="text-xs text-slate-500 mb-4">Total tugas, jumlah selesai, dan rata-rata ketercapaian (%)</p>
-            <div class="h-56">
+            <div class="h-52 sm:h-56 relative">
                 <canvas id="deptChart"></canvas>
             </div>
         </div>
 
-        <div class="bg-white rounded-xl border border-slate-200/80 p-5 shadow-sm">
+        <div class="bg-white rounded-xl border border-slate-200/80 p-4 sm:p-5 shadow-sm">
             <h2 class="text-sm font-bold text-slate-900 mb-1">Distribusi Status Tugas</h2>
             <p class="text-xs text-slate-500 mb-4">Komposisi seluruh tugas IT &amp; RM berdasarkan status</p>
-            <div class="h-56">
+            <div class="h-52 sm:h-56 relative">
                 <canvas id="statusChart"></canvas>
             </div>
         </div>
     </div>
 
     {{-- Lower Row: Urgent Deadlines + Upcoming Logbook + Target Date Change History --}}
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
         {{-- Urgent Tasks (Overdue + H-2 / H-1) --}}
         <div class="bg-white rounded-xl border border-slate-200/80 shadow-sm overflow-hidden">
             <div class="px-5 py-3.5 border-b border-slate-100 bg-rose-50/50 flex items-center justify-between">

@@ -214,14 +214,22 @@ class DiklatTaskController extends Controller
             'folder_id' => $data['folder_id'] ?: null,
         ]);
 
-        return redirect()->route('diklat.index')->with('success', 'Pengaturan Google Drive berhasil disimpan.');
+        $redirectRoute = $request->input('redirect_to') === 'correspondences'
+            ? 'correspondences.index'
+            : 'diklat.index';
+
+        return redirect()->route($redirectRoute)->with('success', 'Pengaturan Google Drive berhasil disimpan.');
     }
 
-    public function testDriveConnection(): RedirectResponse
+    public function testDriveConnection(Request $request): RedirectResponse
     {
         $result = $this->driveService->testConnection();
 
-        return redirect()->route('diklat.index')->with(
+        $redirectRoute = $request->input('redirect_to') === 'correspondences'
+            ? 'correspondences.index'
+            : 'diklat.index';
+
+        return redirect()->route($redirectRoute)->with(
             $result['ok'] ? 'success' : 'error',
             $result['message']
         );

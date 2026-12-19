@@ -2,44 +2,44 @@
     <x-slot name="title">Tugas Diklat</x-slot>
     <x-slot name="header">
         <div>
-            <h1 class="text-lg font-bold text-slate-900">Tugas Diklat</h1>
-            <p class="text-xs text-slate-500">Pencatatan peserta diklat, unit, profesi, materi, dan dokumen pendukung</p>
+            <h1 class="text-base sm:text-lg font-bold text-slate-900">Tugas Diklat</h1>
+            <p class="hidden sm:block text-xs text-slate-500">Pencatatan peserta diklat, unit, profesi, materi, dan dokumen pendukung</p>
         </div>
     </x-slot>
 
-    <div x-data="{ editing: null, driveModal: false }">
+    <div @keydown.escape.window="editing = null; driveModal = false" x-data="{ editing: null, driveModal: false }">
         {{-- Google Drive Storage Status Banner --}}
-        <div class="mb-5 p-4 rounded-xl border flex flex-wrap items-center justify-between gap-3 {{ $driveConfigured ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-amber-50 border-amber-200 text-amber-900' }}">
-            <div class="flex items-center gap-3 text-xs">
-                <span class="px-2.5 py-1 rounded-full font-bold {{ $driveConfigured ? 'bg-emerald-600 text-white' : 'bg-amber-500 text-white' }}">
+        <div class="mb-4 sm:mb-5 p-3.5 sm:p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 {{ $driveConfigured ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-amber-50 border-amber-200 text-amber-900' }}">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 text-xs">
+                <span class="w-fit px-2.5 py-1 rounded-full font-bold shrink-0 {{ $driveConfigured ? 'bg-emerald-600 text-white' : 'bg-amber-500 text-white' }}">
                     {{ $driveConfigured ? 'Google Drive Aktif' : 'Penyimpanan Lokal' }}
                 </span>
                 <div>
                     @if($driveConfigured)
                         <p class="font-semibold">File yang diunggah akan langsung dikirim ke Google Drive (tidak membebani penyimpanan server).</p>
                     @else
-                        <p class="font-semibold">Google Drive belum diaktifkan — file sementara tersimpan di server lokal. Klik tombol di kanan untuk menghubungkan Google Drive.</p>
+                        <p class="font-semibold">Google Drive belum diaktifkan — file sementara tersimpan di server lokal. Klik tombol Pengaturan untuk menghubungkan Google Drive.</p>
                     @endif
                 </div>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
                 @if($driveConfigured)
-                    <form method="POST" action="{{ route('diklat.drive-test') }}">
+                    <form method="POST" action="{{ route('diklat.drive-test') }}" class="flex-1 sm:flex-initial">
                         @csrf
-                        <button type="submit" class="px-3 py-1.5 rounded-lg bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-100 text-xs font-semibold">
+                        <button type="submit" class="w-full sm:w-auto px-3 py-1.5 rounded-lg bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-100 text-xs font-semibold">
                             Uji Koneksi Drive
                         </button>
                     </form>
                 @endif
-                <button type="button" @click="driveModal = true" class="px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">
+                <button type="button" @click="driveModal = true" class="flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">
                     Pengaturan Google Drive
                 </button>
             </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6">
         {{-- Create Form --}}
-        <div class="bg-white rounded-xl border border-slate-200/80 p-5 shadow-sm h-fit">
+        <div class="bg-white rounded-xl border border-slate-200/80 p-4 sm:p-5 shadow-sm h-fit">
             <h2 class="text-sm font-bold text-slate-900 mb-4">Tambah Tugas Diklat</h2>
             <form method="POST" action="{{ route('diklat.store') }}" enctype="multipart/form-data" class="space-y-3.5"
                   x-data="{ submitting: false }" @submit="submitting = true" @sartika-reset-submit="submitting = false">
@@ -101,8 +101,8 @@
 
         {{-- Table --}}
         <div class="lg:col-span-2 space-y-4">
-            <div class="bg-white rounded-xl border border-slate-200/80 p-4 shadow-sm">
-                <form method="GET" action="{{ route('diklat.index') }}" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <div class="bg-white rounded-xl border border-slate-200/80 p-3.5 sm:p-4 shadow-sm">
+                <form method="GET" action="{{ route('diklat.index') }}" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-3">
                     <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama / materi..." class="rounded-lg border-slate-300 text-sm">
                     <select name="unit_id" class="rounded-lg border-slate-300 text-sm">
                         <option value="">Semua Unit</option>
@@ -118,13 +118,14 @@
                     </select>
                     <div class="flex gap-2">
                         <button type="submit" class="flex-1 px-3 py-2 rounded-lg bg-slate-800 text-white text-xs font-semibold">Filter</button>
-                        <a href="{{ route('diklat.index') }}" class="px-3 py-2 rounded-lg border border-slate-300 text-xs text-slate-600">Reset</a>
+                        <a href="{{ route('diklat.index') }}" class="px-3 py-2 rounded-lg border border-slate-300 text-xs text-slate-600 text-center">Reset</a>
                     </div>
                 </form>
             </div>
 
             <div class="bg-white rounded-xl border border-slate-200/80 shadow-sm overflow-hidden">
-                <div class="overflow-x-auto">
+                {{-- Desktop Table --}}
+                <div class="hidden md:block overflow-x-auto">
                     <table class="min-w-full divide-y divide-slate-100 text-sm">
                         <thead class="bg-slate-50 text-xs text-slate-500 uppercase">
                             <tr>
@@ -189,6 +190,64 @@
                         </tbody>
                     </table>
                 </div>
+
+                {{-- Mobile Cards --}}
+                <div class="md:hidden divide-y divide-slate-100">
+                    @forelse($diklatTasks as $item)
+                        <div class="p-4 space-y-2.5">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="min-w-0">
+                                    <p class="text-sm font-bold text-slate-900">{{ $item->participant_name }}</p>
+                                    <p class="text-xs text-teal-700 font-medium">{{ $item->profession?->name }} &bull; {{ $item->unit?->name }}</p>
+                                </div>
+                                @if($item->event_date)
+                                    @php
+                                        $daysLeft = (int) now()->startOfDay()->diffInDays($item->event_date->copy()->startOfDay(), false);
+                                    @endphp
+                                    <div class="text-right shrink-0">
+                                        <p class="text-[11px] font-semibold text-slate-600">{{ $item->event_date->format('d M Y') }}</p>
+                                        @if($daysLeft >= 0 && $daysLeft <= 3)
+                                            <span class="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">
+                                                {{ $daysLeft === 0 ? 'Hari Ini' : "H-{$daysLeft}" }}
+                                            </span>
+                                        @endif
+                                    </div>
+                                @endif
+                            </div>
+
+                            <p class="text-xs text-slate-800 bg-slate-50 rounded-lg p-2.5 font-medium">{{ $item->material }}</p>
+
+                            <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-100">
+                                <div>
+                                    @if($item->file_url)
+                                        <a href="{{ $item->file_url }}" target="_blank"
+                                           class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold {{ $item->is_google_drive ? 'bg-emerald-50 text-emerald-700' : 'bg-sky-50 text-sky-700' }}">
+                                            {{ $item->is_google_drive ? 'Buka Google Drive' : 'Unduh File' }}
+                                        </a>
+                                    @else
+                                        <span class="text-[11px] text-slate-400">Tanpa file</span>
+                                    @endif
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <button type="button" @click="editing = {{ json_encode([
+                                        'id' => $item->id,
+                                        'participant_name' => $item->participant_name,
+                                        'unit_id' => $item->unit_id,
+                                        'profession_id' => $item->profession_id,
+                                        'material' => $item->material,
+                                        'event_date' => $item->event_date?->format('Y-m-d'),
+                                    ]) }}" class="px-2.5 py-1.5 rounded-lg bg-sky-50 text-sky-700 text-xs font-semibold">Ubah</button>
+                                    <form method="POST" action="{{ route('diklat.destroy', $item) }}" onsubmit="return confirm('Hapus data Tugas Diklat ini?')" class="inline">
+                                        @csrf @method('DELETE')
+                                        <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 text-xs font-semibold">Hapus</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    @empty
+                        <div class="p-8 text-center text-sm text-slate-400">Belum ada data Tugas Diklat.</div>
+                    @endforelse
+                </div>
                 @if($diklatTasks->hasPages())
                     <div class="px-4 py-3 border-t border-slate-100">{{ $diklatTasks->links() }}</div>
                 @endif
@@ -196,8 +255,8 @@
         </div>
 
         {{-- Edit Modal --}}
-        <div x-show="editing" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-            <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl" @click.outside="editing = null">
+        <div x-show="editing" x-cloak class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/50 p-0 sm:p-4">
+            <div class="bg-white rounded-t-2xl sm:rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-xl max-h-[92dvh] overflow-y-auto" @click.outside="editing = null">
                 <h3 class="text-base font-bold text-slate-900 mb-4">Ubah Tugas Diklat</h3>
                 <form :action="'{{ url('diklat') }}/' + (editing ? editing.id : '')" method="POST" enctype="multipart/form-data" class="space-y-3.5">
                     @csrf @method('PUT')
@@ -242,8 +301,8 @@
         </div>
 
         {{-- Google Drive Settings Modal --}}
-        <div x-show="driveModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-            <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl max-h-[90vh] overflow-y-auto" @click.outside="driveModal = false">
+        <div x-show="driveModal" x-cloak class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/50 p-0 sm:p-4">
+            <div class="bg-white rounded-t-2xl sm:rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-xl max-h-[92dvh] overflow-y-auto" @click.outside="driveModal = false">
                 <div class="flex items-center justify-between mb-4">
                     <div>
                         <h3 class="text-base font-bold text-slate-900">Pengaturan Upload Google Drive</h3>

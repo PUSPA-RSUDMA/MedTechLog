@@ -37,6 +37,11 @@ class DiklatUnit extends Model
         return $this->hasMany(DiklatTask::class, 'unit_id');
     }
 
+    public function correspondences(): HasMany
+    {
+        return $this->hasMany(Correspondence::class, 'diklat_unit_id');
+    }
+
     public function scopeActive($query)
     {
         return $query->where('is_active', true);

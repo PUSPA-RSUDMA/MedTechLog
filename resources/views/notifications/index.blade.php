@@ -2,13 +2,13 @@
     <x-slot name="title">Notifikasi</x-slot>
     <x-slot name="header">
         <div>
-            <h1 class="text-lg font-bold text-slate-900">Pusat Notifikasi</h1>
-            <p class="text-xs text-slate-500">Pemberitahuan penugasan, pengajuan verifikasi, hasil review, dan pengingat tenggat</p>
+            <h1 class="text-base sm:text-lg font-bold text-slate-900">Pusat Notifikasi</h1>
+            <p class="hidden sm:block text-xs text-slate-500">Pemberitahuan penugasan, hasil review, dan pengingat tenggat otomatis</p>
         </div>
     </x-slot>
 
     <div class="max-w-4xl">
-        <div class="flex items-center justify-between mb-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
             <p class="text-sm text-slate-600">Belum dibaca: <strong class="text-rose-600">{{ $unreadCount }}</strong></p>
             @if($unreadCount > 0)
                 <form method="POST" action="{{ route('notifications.read-all') }}">
@@ -22,8 +22,8 @@
 
         <div class="bg-white rounded-xl border border-slate-200/80 shadow-sm divide-y divide-slate-100">
             @forelse($notifications as $notification)
-                <div class="p-4 flex items-start justify-between gap-4 {{ $notification->read_at === null ? 'bg-teal-50/40' : '' }}">
-                    <div class="space-y-1">
+                <div class="p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-3 sm:gap-4 {{ $notification->read_at === null ? 'bg-teal-50/40' : '' }}">
+                    <div class="space-y-1 min-w-0">
                         <div class="flex items-center gap-2">
                             @if($notification->read_at === null)
                                 <span class="w-2 h-2 rounded-full bg-teal-600"></span>

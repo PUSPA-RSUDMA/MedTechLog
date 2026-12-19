@@ -1,17 +1,17 @@
 <x-app-layout>
     <x-slot name="title">Detail Tugas {{ $task->code }}</x-slot>
     <x-slot name="header">
-        <div class="flex items-center gap-2">
-            <a href="{{ $task->department === 'rm' ? route('tasks.rm') : route('tasks.it') }}" class="text-slate-400 hover:text-slate-600">&larr;</a>
-            <h1 class="text-lg font-bold text-slate-900">{{ $task->code }} — {{ $task->title }}</h1>
+        <div class="flex items-center gap-2 min-w-0">
+            <a href="{{ $task->department === 'rm' ? route('tasks.rm') : route('tasks.it') }}" class="text-slate-500 hover:text-slate-800 shrink-0">&larr;</a>
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">{{ $task->code }} — {{ $task->title }}</h1>
         </div>
     </x-slot>
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6">
         {{-- Left Column --}}
-        <div class="lg:col-span-2 space-y-6">
+        <div class="lg:col-span-2 space-y-5 sm:space-y-6">
             {{-- Info Tugas --}}
-            <div class="bg-white rounded-xl border border-slate-200/80 p-6 shadow-sm">
+            <div class="bg-white rounded-xl border border-slate-200/80 p-4 sm:p-6 shadow-sm">
                 <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
                     <div class="space-y-1.5">
                         <div class="flex flex-wrap items-center gap-2">
@@ -55,7 +55,7 @@
 
             {{-- Form Update Ketercapaian (Auto-Complete at 100%) --}}
             @if($task->status->value !== 'completed')
-                <div class="bg-white rounded-xl border-2 border-teal-200 p-6 shadow-sm" x-data="{ statusAfter: '{{ old('status_after_log', 'in_progress') }}' }">
+                <div class="bg-white rounded-xl border-2 border-teal-200 p-4 sm:p-6 shadow-sm" x-data="{ statusAfter: '{{ old('status_after_log', 'in_progress') }}' }">
                     <h3 class="text-sm font-bold text-teal-900 mb-1">Update Ketercapaian Tugas</h3>
                     <p class="text-xs text-slate-500 mb-4">
                         Sisa menuju selesai: <strong>{{ max(0, 100 - (int) $task->actual_output) }}</strong> (dari target paten 100). Saat total mencapai <strong>100</strong>, status langsung berubah menjadi <strong>Selesai</strong>.
