@@ -90,7 +90,27 @@ class MedTechLogTest extends TestCase
         $this->assertEquals(100, (int) $task->estimated_output);
         $this->assertNotNull($task->reminded_h2_at);
         $this->assertGreaterThanOrEqual(1, $this->admin->unreadNotifications()->count());
-        $this->assertTrue(WaMessage::where('category', 'task_h2')->exists());
+
+        $waH2 = WaMessage::where('category', 'task_h2')->first();
+        $this->assertNotNull($waH2);
+        // Must send strictly to Admin default phone (6281299999999), NOT PIC phone (6281234567890)
+        $this->assertSame('6281299999999', $waH2->recipient_phone);
+        $this->assertStringContainsString('Andi Pratama', $waH2->message);
+
+        // Also verify H-1 reminder routes to Admin default phone and mentions PIC
+        $this->actingAs($this->admin)->post(route('tasks.store'), [
+            'department' => 'it',
+            'title' => 'Backup Database Harian',
+            'pic_id' => $this->picIt->id,
+            'estimated_start_date' => now()->toDateString(),
+            'due_date' => now()->addDay()->toDateString(),
+            'priority' => PriorityLevel::High->value,
+        ])->assertRedirect();
+
+        $waH1 = WaMessage::where('category', 'task_h1')->first();
+        $this->assertNotNull($waH1);
+        $this->assertSame('6281299999999', $waH1->recipient_phone);
+        $this->assertStringContainsString('Andi Pratama', $waH1->message);
 
         // 2. Update tanggal target -> records history
         $newDue = now()->addDays(15)->toDateString();

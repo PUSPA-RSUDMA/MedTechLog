@@ -74,9 +74,10 @@
                     <input type="text" name="api_key" value="{{ old('api_key', $setting->api_key) }}" class="w-full rounded-lg border-slate-300 text-sm">
                 </div>
                 <div>
-                    <label class="block text-xs font-medium text-slate-700 mb-1">Nomor WA Default Admin (untuk Logbook &amp; Fallback)</label>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Nomor WA Default Admin (Tujuan Semua Reminder)</label>
                     <input type="text" name="default_target_phone" value="{{ old('default_target_phone', $setting->default_target_phone) }}" placeholder="081234567890"
                            class="w-full rounded-lg border-slate-300 text-sm">
+                    <p class="text-[11px] text-slate-400 mt-1">Semua pengingat WA (Tugas H-2 &amp; H-1 dengan info PIC, Diklat H-3, dan Logbook H-1) dikirim ke nomor ini.</p>
                 </div>
                 <div>
                     <label class="block text-xs font-medium text-slate-700 mb-1">Jam Kirim Reminder Otomatis (WIB) *</label>

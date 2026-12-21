@@ -49,16 +49,18 @@ class TaskDeadlineReminderService
                 $admin->notify(new DeadlineReminderNotification($task, false, 2));
             }
 
-            if ($waSetting->auto_remind_tasks) {
-                $phone = $task->pic?->phone ?: $waSetting->default_target_phone;
-                if ($phone) {
-                    $msg = "*[SARTIKA — Pengingat Tugas H-2]*\n"
-                        . "Tugas: *{$task->title}* ({$task->code})\n"
-                        . "PIC / Unit: {$task->display_pic_name} ({$task->display_unit_name})\n"
-                        . "Tanggal Target: *{$task->due_date->format('d M Y')}* (2 hari lagi)\n"
-                        . "Ketercapaian saat ini: *{$task->progress_percent}%*";
-                    $this->waService->send($phone, $msg, 'task_h2', $task->display_pic_name);
-                }
+            if ($waSetting->auto_remind_tasks && $waSetting->default_target_phone) {
+                $msg = "*[SARTIKA — Pengingat Tugas H-2]*\n"
+                    . "Tugas: *{$task->title}* ({$task->code})\n"
+                    . "PIC: *{$task->display_pic_name}* ({$task->display_unit_name})\n"
+                    . "Tanggal Target: *{$task->due_date->format('d M Y')}* (2 hari lagi)\n"
+                    . "Ketercapaian saat ini: *{$task->progress_percent}%*";
+                $this->waService->send(
+                    $waSetting->default_target_phone,
+                    $msg,
+                    'task_h2',
+                    'Admin (PIC: ' . $task->display_pic_name . ')'
+                );
             }
 
             $task->update(['reminded_h2_at' => now()]);
@@ -78,17 +80,19 @@ class TaskDeadlineReminderService
                 $admin->notify(new DeadlineReminderNotification($task, false, 1));
             }
 
-            if ($waSetting->auto_remind_tasks) {
-                $phone = $task->pic?->phone ?: $waSetting->default_target_phone;
-                if ($phone) {
-                    $msg = "*[SARTIKA — Pengingat Tugas H-1]*\n"
-                        . "Tugas: *{$task->title}* ({$task->code})\n"
-                        . "PIC / Unit: {$task->display_pic_name} ({$task->display_unit_name})\n"
-                        . "Tanggal Target: *{$task->due_date->format('d M Y')}* (BESOK!)\n"
-                        . "Ketercapaian saat ini: *{$task->progress_percent}%*\n"
-                        . "Mohon segera diselesaikan hingga 100%.";
-                    $this->waService->send($phone, $msg, 'task_h1', $task->display_pic_name);
-                }
+            if ($waSetting->auto_remind_tasks && $waSetting->default_target_phone) {
+                $msg = "*[SARTIKA — Pengingat Tugas H-1]*\n"
+                    . "Tugas: *{$task->title}* ({$task->code})\n"
+                    . "PIC: *{$task->display_pic_name}* ({$task->display_unit_name})\n"
+                    . "Tanggal Target: *{$task->due_date->format('d M Y')}* (BESOK!)\n"
+                    . "Ketercapaian saat ini: *{$task->progress_percent}%*\n"
+                    . "Mohon segera ditindaklanjuti hingga 100%.";
+                $this->waService->send(
+                    $waSetting->default_target_phone,
+                    $msg,
+                    'task_h1',
+                    'Admin (PIC: ' . $task->display_pic_name . ')'
+                );
             }
 
             $task->update(['reminded_h1_at' => now()]);

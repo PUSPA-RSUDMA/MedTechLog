@@ -3,7 +3,7 @@
     <x-slot name="header">
         <div>
             <h1 class="text-base sm:text-lg font-bold text-slate-900">Master Data: Penanggung Jawab (PIC)</h1>
-            <p class="hidden sm:block text-xs text-slate-500">Daftar PIC beserta Unit dan Nomor WhatsApp untuk pilihan tugas dan reminder otomatis</p>
+            <p class="hidden sm:block text-xs text-slate-500">Daftar PIC beserta Unit dan Nomor WhatsApp untuk pilihan penanggung jawab tugas</p>
         </div>
     </x-slot>
 
@@ -25,7 +25,7 @@
                     </select>
                 </div>
                 <div>
-                    <label class="block text-xs font-medium text-slate-700 mb-1">No. WhatsApp (Opsional, untuk Reminder)</label>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">No. WhatsApp (Opsional, Kontak PIC)</label>
                     <input type="text" name="phone" placeholder="081234567890" class="w-full rounded-lg border-slate-300 text-sm">
                 </div>
                 <label class="inline-flex items-center gap-2 text-xs text-slate-700">
