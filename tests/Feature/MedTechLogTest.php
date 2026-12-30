@@ -248,4 +248,71 @@ class MedTechLogTest extends TestCase
         $this->actingAs($this->admin)->delete(route('diklat.destroy', $diklat))->assertRedirect(route('diklat.index'));
         $this->assertDatabaseMissing('diklat_tasks', ['id' => $diklat->id]);
     }
+
+    public function test_diklat_conditional_disposition_status_selects(): void
+    {
+        // 1. Selecting instalasi_diklat without second select fails validation
+        $this->actingAs($this->admin)->post(route('diklat.store'), [
+            'participant_name' => 'Ns. Rina',
+            'unit_id' => $this->diklatUnit->id,
+            'profession_id' => $this->profession->id,
+            'material' => 'Pelatihan BHD',
+            'disposition_status' => DiklatTask::DISPOSITION_INSTALASI_DIKLAT,
+        ])->assertSessionHasErrors('disposition_sub_status');
+
+        // 2. Selecting instalasi_diklat with bendahara_diklat succeeds
+        $this->actingAs($this->admin)->post(route('diklat.store'), [
+            'participant_name' => 'Ns. Rina',
+            'unit_id' => $this->diklatUnit->id,
+            'profession_id' => $this->profession->id,
+            'material' => 'Pelatihan BHD',
+            'disposition_status' => DiklatTask::DISPOSITION_INSTALASI_DIKLAT,
+            'disposition_sub_status' => DiklatTask::SUB_BENDAHARA_DIKLAT,
+        ])->assertRedirect(route('diklat.index'))
+            ->assertSessionHas('success');
+
+        $taskA = DiklatTask::where('participant_name', 'Ns. Rina')->firstOrFail();
+        $this->assertSame('instalasi_diklat', $taskA->disposition_status);
+        $this->assertSame('bendahara_diklat', $taskA->disposition_sub_status);
+        $this->assertSame('Instalasi Diklat', $taskA->disposition_label);
+        $this->assertSame('Bendahara Diklat', $taskA->sub_disposition_label);
+
+        // 3. Selecting kordik does not require second select and clears any sub_status
+        $this->actingAs($this->admin)->post(route('diklat.store'), [
+            'participant_name' => 'dr. Agus',
+            'unit_id' => $this->diklatUnit->id,
+            'profession_id' => $this->profession->id,
+            'material' => 'Workshop Koas',
+            'disposition_status' => DiklatTask::DISPOSITION_KORDIK,
+            'disposition_sub_status' => DiklatTask::SUB_BENDAHARA_KEUANGAN,
+        ])->assertRedirect(route('diklat.index'))
+            ->assertSessionHas('success');
+
+        $taskB = DiklatTask::where('participant_name', 'dr. Agus')->firstOrFail();
+        $this->assertSame('kordik', $taskB->disposition_status);
+        $this->assertNull($taskB->disposition_sub_status);
+        $this->assertSame('Kordik', $taskB->disposition_label);
+        $this->assertNull($taskB->sub_disposition_label);
+
+        // 4. Filter by disposition_status works and displays labels
+        $this->actingAs($this->admin)
+            ->get(route('diklat.index', ['disposition_status' => 'instalasi_diklat']))
+            ->assertOk()
+            ->assertSee('Ns. Rina')
+            ->assertSee('Bendahara Diklat')
+            ->assertDontSee('dr. Agus');
+
+        // 5. Updating taskA from instalasi_diklat -> kordik automatically clears sub_status
+        $this->actingAs($this->admin)->put(route('diklat.update', $taskA), [
+            'participant_name' => 'Ns. Rina',
+            'unit_id' => $this->diklatUnit->id,
+            'profession_id' => $this->profession->id,
+            'material' => 'Pelatihan BHD',
+            'disposition_status' => DiklatTask::DISPOSITION_KORDIK,
+        ])->assertRedirect(route('diklat.index'));
+
+        $taskA->refresh();
+        $this->assertSame('kordik', $taskA->disposition_status);
+        $this->assertNull($taskA->disposition_sub_status);
+    }
 }

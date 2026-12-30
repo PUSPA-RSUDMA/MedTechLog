@@ -13,6 +13,14 @@ class DiklatTask extends Model
 {
     use HasFactory;
 
+    public const DISPOSITION_INSTALASI_DIKLAT = 'instalasi_diklat';
+
+    public const DISPOSITION_KORDIK = 'kordik';
+
+    public const SUB_BENDAHARA_DIKLAT = 'bendahara_diklat';
+
+    public const SUB_BENDAHARA_KEUANGAN = 'bendahara_keuangan';
+
     /**
      * @var list<string>
      */
@@ -22,6 +30,8 @@ class DiklatTask extends Model
         'profession_id',
         'material',
         'event_date',
+        'disposition_status',
+        'disposition_sub_status',
         'reminded_h3_at',
         'file_path',
         'file_name',
@@ -29,6 +39,28 @@ class DiklatTask extends Model
         'drive_url',
         'created_by',
     ];
+
+    /**
+     * @return array<string, string>
+     */
+    public static function dispositionOptions(): array
+    {
+        return [
+            self::DISPOSITION_INSTALASI_DIKLAT => 'Instalasi Diklat',
+            self::DISPOSITION_KORDIK => 'Kordik',
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function subDispositionOptions(): array
+    {
+        return [
+            self::SUB_BENDAHARA_DIKLAT => 'Bendahara Diklat',
+            self::SUB_BENDAHARA_KEUANGAN => 'Bendahara Keuangan',
+        ];
+    }
 
     /**
      * @return array<string, string>
@@ -68,5 +100,23 @@ class DiklatTask extends Model
     public function getIsGoogleDriveAttribute(): bool
     {
         return ! empty($this->drive_file_id) || ! empty($this->drive_url);
+    }
+
+    public function getDispositionLabelAttribute(): ?string
+    {
+        if (empty($this->disposition_status)) {
+            return null;
+        }
+
+        return self::dispositionOptions()[$this->disposition_status] ?? $this->disposition_status;
+    }
+
+    public function getSubDispositionLabelAttribute(): ?string
+    {
+        if ($this->disposition_status !== self::DISPOSITION_INSTALASI_DIKLAT || empty($this->disposition_sub_status)) {
+            return null;
+        }
+
+        return self::subDispositionOptions()[$this->disposition_sub_status] ?? $this->disposition_sub_status;
     }
 }

@@ -7,7 +7,32 @@
         </div>
     </x-slot>
 
-    <div @keydown.escape.window="editing = null; driveModal = false" x-data="{ editing: null, driveModal: false }">
+    <div @keydown.escape.window="editing = null; driveModal = false"
+         x-data="{
+            editing: null,
+            driveModal: false,
+            editForm: {
+                participant_name: '',
+                unit_id: '',
+                profession_id: '',
+                material: '',
+                event_date: '',
+                disposition_status: '',
+                disposition_sub_status: ''
+            },
+            openEdit(item) {
+                this.editing = item;
+                this.editForm = {
+                    participant_name: item.participant_name || '',
+                    unit_id: String(item.unit_id || ''),
+                    profession_id: String(item.profession_id || ''),
+                    material: item.material || '',
+                    event_date: item.event_date || '',
+                    disposition_status: item.disposition_status || '',
+                    disposition_sub_status: item.disposition_sub_status || ''
+                };
+            }
+         }">
         {{-- Google Drive Storage Status Banner --}}
         <div class="mb-4 sm:mb-5 p-3.5 sm:p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 {{ $driveConfigured ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-amber-50 border-amber-200 text-amber-900' }}">
             <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 text-xs">
@@ -42,7 +67,12 @@
         <div class="bg-white rounded-xl border border-slate-200/80 p-4 sm:p-5 shadow-sm h-fit">
             <h2 class="text-sm font-bold text-slate-900 mb-4">Tambah Tugas Diklat</h2>
             <form method="POST" action="{{ route('diklat.store') }}" enctype="multipart/form-data" class="space-y-3.5"
-                  x-data="{ submitting: false }" @submit="submitting = true" @sartika-reset-submit="submitting = false">
+                  x-data="{
+                      submitting: false,
+                      dispositionStatus: '{{ old('disposition_status', '') }}',
+                      dispositionSubStatus: '{{ old('disposition_sub_status', '') }}'
+                  }"
+                  @submit="submitting = true" @sartika-reset-submit="submitting = false">
                 @csrf
                 <div>
                     <label class="block text-xs font-medium text-slate-700 mb-1">Nama <span class="text-rose-500">*</span></label>
@@ -83,6 +113,34 @@
                     <p class="text-[11px] text-slate-400 mt-1">Pengingat otomatis (Notifikasi &amp; WA) dikirim H-3 sebelum tanggal pelaksanaan.</p>
                 </div>
 
+                {{-- Status Disposisi (2 Select Kondisional) --}}
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Status Disposisi</label>
+                        <select name="disposition_status" x-model="dispositionStatus"
+                                @change="if (dispositionStatus !== 'instalasi_diklat') dispositionSubStatus = ''"
+                                class="w-full rounded-lg border-slate-300 text-sm focus:border-teal-600 focus:ring-teal-600">
+                            <option value="">-- Pilih Status Disposisi --</option>
+                            @foreach($dispositionOptions as $val => $label)
+                                <option value="{{ $val }}" @selected(old('disposition_status') === $val)>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div x-show="dispositionStatus === 'instalasi_diklat'" x-cloak x-transition>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">Tujuan Bendahara <span class="text-rose-500">*</span></label>
+                        <select name="disposition_sub_status" x-model="dispositionSubStatus"
+                                :required="dispositionStatus === 'instalasi_diklat'"
+                                :disabled="dispositionStatus !== 'instalasi_diklat'"
+                                class="w-full rounded-lg border-slate-300 text-sm focus:border-teal-600 focus:ring-teal-600">
+                            <option value="">-- Pilih Tujuan Bendahara --</option>
+                            @foreach($subDispositionOptions as $val => $label)
+                                <option value="{{ $val }}" @selected(old('disposition_sub_status') === $val)>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+
                 <div>
                     <label class="block text-xs font-medium text-slate-700 mb-1">Upload File (PDF/Office/Gambar, maks 10MB)</label>
                     <input type="file" name="file" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100">
@@ -102,7 +160,7 @@
         {{-- Table --}}
         <div class="lg:col-span-2 space-y-4">
             <div class="bg-white rounded-xl border border-slate-200/80 p-3.5 sm:p-4 shadow-sm">
-                <form method="GET" action="{{ route('diklat.index') }}" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-3">
+                <form method="GET" action="{{ route('diklat.index') }}" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-2.5 sm:gap-3">
                     <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama / materi..." class="rounded-lg border-slate-300 text-sm">
                     <select name="unit_id" class="rounded-lg border-slate-300 text-sm">
                         <option value="">Semua Unit</option>
@@ -116,7 +174,13 @@
                             <option value="{{ $p->id }}" @selected(request('profession_id') == $p->id)>{{ $p->name }}</option>
                         @endforeach
                     </select>
-                    <div class="flex gap-2">
+                    <select name="disposition_status" class="rounded-lg border-slate-300 text-sm">
+                        <option value="">Semua Disposisi</option>
+                        @foreach($dispositionOptions as $val => $label)
+                            <option value="{{ $val }}" @selected(request('disposition_status') === $val)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                    <div class="flex gap-2 sm:col-span-2 xl:col-span-1">
                         <button type="submit" class="flex-1 px-3 py-2 rounded-lg bg-slate-800 text-white text-xs font-semibold">Filter</button>
                         <a href="{{ route('diklat.index') }}" class="px-3 py-2 rounded-lg border border-slate-300 text-xs text-slate-600 text-center">Reset</a>
                     </div>
@@ -132,6 +196,7 @@
                                 <th class="px-4 py-3 text-left">Nama &amp; Profesi</th>
                                 <th class="px-4 py-3 text-left">Unit</th>
                                 <th class="px-4 py-3 text-left">Materi</th>
+                                <th class="px-4 py-3 text-left">Status Disposisi</th>
                                 <th class="px-4 py-3 text-left">File</th>
                                 <th class="px-4 py-3 text-right">Aksi</th>
                             </tr>
@@ -159,6 +224,22 @@
                                     <td class="px-4 py-3 text-xs text-slate-700">{{ $item->unit?->name }}</td>
                                     <td class="px-4 py-3 text-xs text-slate-800 font-medium">{{ $item->material }}</td>
                                     <td class="px-4 py-3 text-xs">
+                                        @if($item->disposition_label)
+                                            <div class="flex flex-col items-start gap-1">
+                                                <span class="inline-flex px-2 py-0.5 rounded-full border text-[11px] font-semibold {{ $item->disposition_status === 'instalasi_diklat' ? 'bg-teal-50 text-teal-800 border-teal-200' : 'bg-indigo-50 text-indigo-800 border-indigo-200' }}">
+                                                    {{ $item->disposition_label }}
+                                                </span>
+                                                @if($item->sub_disposition_label)
+                                                    <span class="inline-flex px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-medium">
+                                                        &rarr; {{ $item->sub_disposition_label }}
+                                                    </span>
+                                                @endif
+                                            </div>
+                                        @else
+                                            <span class="text-slate-400">-</span>
+                                        @endif
+                                    </td>
+                                    <td class="px-4 py-3 text-xs">
                                         @if($item->file_url)
                                             <a href="{{ $item->file_url }}" target="_blank"
                                                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-medium {{ $item->is_google_drive ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100' : 'bg-sky-50 text-sky-700 hover:bg-sky-100' }}"
@@ -170,14 +251,16 @@
                                         @endif
                                     </td>
                                     <td class="px-4 py-3 text-right whitespace-nowrap space-x-2">
-                                        <button type="button" @click="editing = {{ json_encode([
+                                        <button type="button" @click="openEdit({{ json_encode([
                                             'id' => $item->id,
                                             'participant_name' => $item->participant_name,
                                             'unit_id' => $item->unit_id,
                                             'profession_id' => $item->profession_id,
                                             'material' => $item->material,
                                             'event_date' => $item->event_date?->format('Y-m-d'),
-                                        ]) }}" class="text-xs font-medium text-sky-700 hover:underline">Ubah</button>
+                                            'disposition_status' => $item->disposition_status,
+                                            'disposition_sub_status' => $item->disposition_sub_status,
+                                        ]) }})" class="text-xs font-medium text-sky-700 hover:underline">Ubah</button>
                                         <form method="POST" action="{{ route('diklat.destroy', $item) }}" onsubmit="return confirm('Hapus data Tugas Diklat ini?')" class="inline">
                                             @csrf @method('DELETE')
                                             <button type="submit" class="text-xs font-medium text-rose-600 hover:underline">Hapus</button>
@@ -185,7 +268,7 @@
                                     </td>
                                 </tr>
                             @empty
-                                <tr><td colspan="5" class="px-5 py-10 text-center text-slate-400">Belum ada data Tugas Diklat.</td></tr>
+                                <tr><td colspan="6" class="px-5 py-10 text-center text-slate-400">Belum ada data Tugas Diklat.</td></tr>
                             @endforelse
                         </tbody>
                     </table>
@@ -217,6 +300,19 @@
 
                             <p class="text-xs text-slate-800 bg-slate-50 rounded-lg p-2.5 font-medium">{{ $item->material }}</p>
 
+                            @if($item->disposition_label)
+                                <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                                    <span class="inline-flex px-2 py-0.5 rounded-full border text-[11px] font-semibold {{ $item->disposition_status === 'instalasi_diklat' ? 'bg-teal-50 text-teal-800 border-teal-200' : 'bg-indigo-50 text-indigo-800 border-indigo-200' }}">
+                                        {{ $item->disposition_label }}
+                                    </span>
+                                    @if($item->sub_disposition_label)
+                                        <span class="inline-flex px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-medium">
+                                            &rarr; {{ $item->sub_disposition_label }}
+                                        </span>
+                                    @endif
+                                </div>
+                            @endif
+
                             <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-100">
                                 <div>
                                     @if($item->file_url)
@@ -229,14 +325,16 @@
                                     @endif
                                 </div>
                                 <div class="flex items-center gap-2">
-                                    <button type="button" @click="editing = {{ json_encode([
+                                    <button type="button" @click="openEdit({{ json_encode([
                                         'id' => $item->id,
                                         'participant_name' => $item->participant_name,
                                         'unit_id' => $item->unit_id,
                                         'profession_id' => $item->profession_id,
                                         'material' => $item->material,
                                         'event_date' => $item->event_date?->format('Y-m-d'),
-                                    ]) }}" class="px-2.5 py-1.5 rounded-lg bg-sky-50 text-sky-700 text-xs font-semibold">Ubah</button>
+                                        'disposition_status' => $item->disposition_status,
+                                        'disposition_sub_status' => $item->disposition_sub_status,
+                                    ]) }})" class="px-2.5 py-1.5 rounded-lg bg-sky-50 text-sky-700 text-xs font-semibold">Ubah</button>
                                     <form method="POST" action="{{ route('diklat.destroy', $item) }}" onsubmit="return confirm('Hapus data Tugas Diklat ini?')" class="inline">
                                         @csrf @method('DELETE')
                                         <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 text-xs font-semibold">Hapus</button>
@@ -257,16 +355,19 @@
         {{-- Edit Modal --}}
         <div x-show="editing" x-cloak class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/50 p-0 sm:p-4">
             <div class="bg-white rounded-t-2xl sm:rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-xl max-h-[92dvh] overflow-y-auto" @click.outside="editing = null">
-                <h3 class="text-base font-bold text-slate-900 mb-4">Ubah Tugas Diklat</h3>
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-base font-bold text-slate-900">Ubah Tugas Diklat</h3>
+                    <button type="button" @click="editing = null" class="text-slate-400 hover:text-slate-700 text-xl font-bold leading-none">&times;</button>
+                </div>
                 <form :action="'{{ url('diklat') }}/' + (editing ? editing.id : '')" method="POST" enctype="multipart/form-data" class="space-y-3.5">
                     @csrf @method('PUT')
                     <div>
                         <label class="block text-xs font-medium text-slate-700 mb-1">Nama *</label>
-                        <input type="text" name="participant_name" :value="editing?.participant_name" required class="w-full rounded-lg border-slate-300 text-sm">
+                        <input type="text" name="participant_name" x-model="editForm.participant_name" required class="w-full rounded-lg border-slate-300 text-sm">
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-slate-700 mb-1">Unit *</label>
-                        <select name="unit_id" :value="editing?.unit_id" required class="w-full rounded-lg border-slate-300 text-sm">
+                        <select name="unit_id" x-model="editForm.unit_id" required class="w-full rounded-lg border-slate-300 text-sm">
                             @foreach($units as $u)
                                 <option value="{{ $u->id }}">{{ $u->name }}</option>
                             @endforeach
@@ -274,7 +375,7 @@
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-slate-700 mb-1">Profesi *</label>
-                        <select name="profession_id" :value="editing?.profession_id" required class="w-full rounded-lg border-slate-300 text-sm">
+                        <select name="profession_id" x-model="editForm.profession_id" required class="w-full rounded-lg border-slate-300 text-sm">
                             @foreach($professions as $p)
                                 <option value="{{ $p->id }}">{{ $p->name }}</option>
                             @endforeach
@@ -282,19 +383,48 @@
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-slate-700 mb-1">Materi *</label>
-                        <input type="text" name="material" :value="editing?.material" required class="w-full rounded-lg border-slate-300 text-sm">
+                        <input type="text" name="material" x-model="editForm.material" required class="w-full rounded-lg border-slate-300 text-sm">
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-slate-700 mb-1">Tanggal Pelaksanaan Diklat</label>
-                        <input type="date" name="event_date" :value="editing?.event_date" class="w-full rounded-lg border-slate-300 text-sm">
+                        <input type="date" name="event_date" x-model="editForm.event_date" class="w-full rounded-lg border-slate-300 text-sm">
                     </div>
+
+                    {{-- Status Disposisi (2 Select Kondisional) --}}
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2.5">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Status Disposisi</label>
+                            <select name="disposition_status" x-model="editForm.disposition_status"
+                                    @change="if (editForm.disposition_status !== 'instalasi_diklat') editForm.disposition_sub_status = ''"
+                                    class="w-full rounded-lg border-slate-300 text-sm">
+                                <option value="">-- Pilih Status Disposisi --</option>
+                                @foreach($dispositionOptions as $val => $label)
+                                    <option value="{{ $val }}">{{ $label }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div x-show="editForm.disposition_status === 'instalasi_diklat'" x-cloak x-transition>
+                            <label class="block text-xs font-medium text-slate-700 mb-1">Tujuan Bendahara <span class="text-rose-500">*</span></label>
+                            <select name="disposition_sub_status" x-model="editForm.disposition_sub_status"
+                                    :required="editForm.disposition_status === 'instalasi_diklat'"
+                                    :disabled="editForm.disposition_status !== 'instalasi_diklat'"
+                                    class="w-full rounded-lg border-slate-300 text-sm">
+                                <option value="">-- Pilih Tujuan Bendahara --</option>
+                                @foreach($subDispositionOptions as $val => $label)
+                                    <option value="{{ $val }}">{{ $label }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    </div>
+
                     <div>
                         <label class="block text-xs font-medium text-slate-700 mb-1">Ganti File (Opsional)</label>
                         <input type="file" name="file" class="w-full text-xs">
                     </div>
-                    <div class="flex justify-end gap-2 pt-3">
-                        <button type="button" @click="editing = null" class="px-4 py-2 rounded-lg border border-slate-300 text-xs">Batal</button>
-                        <button type="submit" class="px-4 py-2 rounded-lg bg-teal-700 text-white text-xs font-semibold">Simpan</button>
+                    <div class="flex flex-col-reverse sm:flex-row justify-end gap-2 pt-3">
+                        <button type="button" @click="editing = null" class="w-full sm:w-auto px-4 py-2 rounded-lg border border-slate-300 text-xs">Batal</button>
+                        <button type="submit" class="w-full sm:w-auto px-4 py-2 rounded-lg bg-teal-700 text-white text-xs font-semibold">Simpan</button>
                     </div>
                 </form>
             </div>

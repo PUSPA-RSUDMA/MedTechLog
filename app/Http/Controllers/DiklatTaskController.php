@@ -41,12 +41,18 @@ class DiklatTaskController extends Controller
             $query->where('profession_id', $request->integer('profession_id'));
         }
 
+        if ($request->filled('disposition_status') && array_key_exists($request->string('disposition_status')->toString(), DiklatTask::dispositionOptions())) {
+            $query->where('disposition_status', $request->string('disposition_status')->toString());
+        }
+
         $diklatTasks = $query->latest()->paginate(15)->withQueryString();
 
         return view('diklat.index', [
             'diklatTasks' => $diklatTasks,
             'units' => DiklatUnit::active()->orderBy('name')->get(),
             'professions' => Profession::active()->orderBy('name')->get(),
+            'dispositionOptions' => DiklatTask::dispositionOptions(),
+            'subDispositionOptions' => DiklatTask::subDispositionOptions(),
             'driveSetting' => GoogleDriveSetting::current(),
             'driveConfigured' => $this->driveService->isConfigured(),
         ]);
@@ -60,14 +66,22 @@ class DiklatTaskController extends Controller
             'profession_id' => ['required', 'exists:professions,id'],
             'material' => ['required', 'string', 'max:255'],
             'event_date' => ['nullable', 'date'],
+            'disposition_status' => ['nullable', 'in:instalasi_diklat,kordik'],
+            'disposition_sub_status' => ['nullable', 'required_if:disposition_status,instalasi_diklat', 'in:bendahara_diklat,bendahara_keuangan'],
             'file' => ['nullable', 'file', 'mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,jpg,jpeg,png', 'max:10240'],
         ], [
             'participant_name.required' => 'Nama wajib diisi.',
             'unit_id.required' => 'Unit wajib dipilih.',
             'profession_id.required' => 'Profesi wajib dipilih.',
             'material.required' => 'Materi diklat wajib diisi.',
+            'disposition_sub_status.required_if' => 'Tujuan bendahara (Bendahara Diklat / Bendahara Keuangan) wajib dipilih jika Status Disposisi adalah Instalasi Diklat.',
             'file.max' => 'Ukuran file maksimal 10MB.',
         ]);
+
+        $dispositionStatus = ! empty($data['disposition_status']) ? $data['disposition_status'] : null;
+        $dispositionSubStatus = $dispositionStatus === DiklatTask::DISPOSITION_INSTALASI_DIKLAT
+            ? (! empty($data['disposition_sub_status']) ? $data['disposition_sub_status'] : null)
+            : null;
 
         $filePath = null;
         $fileName = null;
@@ -101,6 +115,8 @@ class DiklatTaskController extends Controller
             'profession_id' => $data['profession_id'],
             'material' => $data['material'],
             'event_date' => $eventDate,
+            'disposition_status' => $dispositionStatus,
+            'disposition_sub_status' => $dispositionSubStatus,
             'file_path' => $filePath,
             'file_name' => $fileName,
             'drive_file_id' => $driveFileId,
@@ -125,11 +141,20 @@ class DiklatTaskController extends Controller
             'profession_id' => ['required', 'exists:professions,id'],
             'material' => ['required', 'string', 'max:255'],
             'event_date' => ['nullable', 'date'],
+            'disposition_status' => ['nullable', 'in:instalasi_diklat,kordik'],
+            'disposition_sub_status' => ['nullable', 'required_if:disposition_status,instalasi_diklat', 'in:bendahara_diklat,bendahara_keuangan'],
             'file' => ['nullable', 'file', 'mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,jpg,jpeg,png', 'max:10240'],
+        ], [
+            'disposition_sub_status.required_if' => 'Tujuan bendahara (Bendahara Diklat / Bendahara Keuangan) wajib dipilih jika Status Disposisi adalah Instalasi Diklat.',
         ]);
 
         $newEventDate = ! empty($data['event_date']) ? $data['event_date'] : $diklatTask->event_date?->format('Y-m-d');
         $dateChanged = $diklatTask->event_date?->format('Y-m-d') !== $newEventDate;
+
+        $dispositionStatus = ! empty($data['disposition_status']) ? $data['disposition_status'] : null;
+        $dispositionSubStatus = $dispositionStatus === DiklatTask::DISPOSITION_INSTALASI_DIKLAT
+            ? (! empty($data['disposition_sub_status']) ? $data['disposition_sub_status'] : null)
+            : null;
 
         $payload = [
             'participant_name' => $data['participant_name'],
@@ -137,6 +162,8 @@ class DiklatTaskController extends Controller
             'profession_id' => $data['profession_id'],
             'material' => $data['material'],
             'event_date' => $newEventDate,
+            'disposition_status' => $dispositionStatus,
+            'disposition_sub_status' => $dispositionSubStatus,
             'reminded_h3_at' => $dateChanged ? null : $diklatTask->reminded_h3_at,
         ];
 
